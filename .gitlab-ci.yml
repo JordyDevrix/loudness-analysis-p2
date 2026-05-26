@@ -3,7 +3,7 @@ stages:
 
 release:
   stage: release
-  image: node:18-alpine
+  image: node:22-alpine
   variables:
     GL_TOKEN: $GITLAB_RELEASE_TOKEN
   before_script:
