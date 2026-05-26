@@ -7,7 +7,10 @@ release:
   variables:
     GL_TOKEN: $GITLAB_RELEASE_TOKEN
   before_script:
+    - apk add --no-cache git
     - npm install -g semantic-release @semantic-release/gitlab
+    - git config --global user.email "ci@gitlab.com"
+    - git config --global user.name "GitLab CI"
   script:
     - semantic-release
   rules:
