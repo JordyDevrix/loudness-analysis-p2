@@ -1,4 +1,5 @@
 #include "../dependencies/spring.h"
+#include "../facades/AnalysisFacade.h"
 
 using namespace SproutBoot;
 
@@ -14,7 +15,10 @@ public:
     {
         const String& path = req.get_param_value("filepath");
         Logger::debug("Starting analysis for file: " + path);
-        return "Analysis result: " + path;
+
+        String jsonResult = AnalysisFacade::analyzeFile(path);
+
+        return jsonResult;
     }
 };
 
