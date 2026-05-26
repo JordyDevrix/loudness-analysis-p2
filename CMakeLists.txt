@@ -9,7 +9,6 @@ add_executable(
         src/main/controllers/AnalysisController.cpp
         src/main/dependencies/toml.hpp
         src/main/config/Config.cpp
-        src/main/config/Config.h
         src/main/dependencies/spring.h
         src/main/dependencies/json.hpp
         src/main/controllers/DevelopmentController.cpp

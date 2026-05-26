@@ -52,21 +52,25 @@ namespace SproutBoot
         DEL
     };
 
-    enum class LogLevel {
+    enum class LogLevel
+    {
         DEBUG = 0,
-        INFO  = 1,
-        WARN  = 2,
-        ERR   = 3
+        INFO = 1,
+        WARN = 2,
+        ERR = 3
     };
 
-    class Logger {
+    class Logger
+    {
     private:
-        static LogLevel& getGlobalLevel() {
+        static LogLevel& getGlobalLevel()
+        {
             static LogLevel level = LogLevel::INFO;
             return level;
         }
 
-        static String getTimestamp() {
+        static String getTimestamp()
+        {
             const auto now = std::chrono::system_clock::now();
             const std::time_t now_c = std::chrono::system_clock::to_time_t(now);
             struct tm* timeinfo = std::localtime(&now_c);
@@ -75,30 +79,41 @@ namespace SproutBoot
             return String(buffer);
         }
 
-        static void log(LogLevel level, const String& message) {
-            if (level < getGlobalLevel()) {
+        static void log(LogLevel level, const String& message)
+        {
+            if (level < getGlobalLevel())
+            {
                 return;
             }
 
             String levelStr;
-            switch (level) {
-                case LogLevel::INFO:  levelStr = "INFO "; break;
-                case LogLevel::WARN:  levelStr = "WARN "; break;
-                case LogLevel::ERR:   levelStr = "ERROR"; break;
-                case LogLevel::DEBUG: levelStr = "DEBUG"; break;
+            switch (level)
+            {
+            case LogLevel::INFO: levelStr = "INFO ";
+                break;
+            case LogLevel::WARN: levelStr = "WARN ";
+                break;
+            case LogLevel::ERR: levelStr = "ERROR";
+                break;
+            case LogLevel::DEBUG: levelStr = "DEBUG";
+                break;
             }
 
-            String formattedMessage = "[" + getTimestamp() + "] [" + levelStr + "] [SproutBoot] " + message;
+            const String formattedMessage = "[" + getTimestamp() + "] [" + levelStr + "] [SproutBoot] " + message;
 
-            if (level == LogLevel::ERR) {
+            if (level == LogLevel::ERR)
+            {
                 std::cerr << formattedMessage << std::endl;
-            } else {
+            }
+            else
+            {
                 std::cout << formattedMessage << std::endl;
             }
         }
 
     public:
-        static void setLevel(const LogLevel level) {
+        static void setLevel(const LogLevel level)
+        {
             getGlobalLevel() = level;
         }
 
@@ -152,23 +167,28 @@ namespace SproutBoot
 
         ApplicationContext& loadConfig(const String& filename = "resources/application.toml")
         {
-            try {
+            try
+            {
                 // Parse the TOML file
                 toml::table config = toml::parse_file(filename);
 
                 // 1. Read Server Settings
-                if (auto hostVal = config["server"]["host"].value<std::string>()) {
+                if (auto hostVal = config["server"]["host"].value<std::string>())
+                {
                     host(*hostVal); // Calls your existing fluent method!
                 }
-                if (auto portVal = config["server"]["port"].value<int>()) {
+                if (auto portVal = config["server"]["port"].value<int>())
+                {
                     port(*portVal);
                 }
-                if (auto contextVal = config["server"]["servlet_context"].value<std::string>()) {
+                if (auto contextVal = config["server"]["servlet_context"].value<std::string>())
+                {
                     servletContext(*contextVal);
                 }
 
                 // 2. Read Logging Settings
-                if (auto levelVal = config["logging"]["level"].value<std::string>()) {
+                if (auto levelVal = config["logging"]["level"].value<std::string>())
+                {
                     String lvl = *levelVal;
                     if (lvl == "DEBUG") logLevel(LogLevel::DEBUG);
                     else if (lvl == "INFO") logLevel(LogLevel::INFO);
@@ -178,7 +198,8 @@ namespace SproutBoot
 
                 Logger::info("Loaded configuration from " + filename);
             }
-            catch (const std::exception& err) {
+            catch (const std::exception& err)
+            {
                 // If the file doesn't exist, we don't crash! We just politely warn them.
                 Logger::warn("No " + filename + " found. Using default or manual configurations.");
             }
@@ -273,9 +294,13 @@ namespace SproutBoot
                 String fullPath = buildFullPath(route.path);
 
                 String methodStr =
-                    route.method == HttpMethod::GET ? "GET" :
-                    route.method == HttpMethod::POST ? "POST" :
-                    route.method == HttpMethod::PUT ? "PUT" : "DELETE";
+                    route.method == HttpMethod::GET
+                        ? "GET"
+                        : route.method == HttpMethod::POST
+                        ? "POST"
+                        : route.method == HttpMethod::PUT
+                        ? "PUT"
+                        : "DELETE";
 
                 Logger::debug("Mapped [" + methodStr + "] onto " + fullPath);
 

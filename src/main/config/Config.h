@@ -1,9 +1,0 @@
-#ifndef LOUDNESS_ANALYSIS_CONFIG_H
-#define LOUDNESS_ANALYSIS_CONFIG_H
-
-class Config
-{
-};
-
-
-#endif //LOUDNESS_ANALYSIS_CONFIG_H
