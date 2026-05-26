@@ -6,4 +6,4 @@ port = 8080
 servlet_context = "/api"
 
 [logging]
-level = "WARN"
+level = "DEBUG"

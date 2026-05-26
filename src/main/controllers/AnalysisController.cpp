@@ -10,7 +10,7 @@ public:
 
     static String analyzeFilepath(const Request& req) {
         const String &path = req.get_param_value("filepath");
-        std::cout << "Analyzing file: " << path << std::endl;
+        Logger::debug("Starting analysis for file: " + path);
         return "Analysis result: " + path;
     }
 };

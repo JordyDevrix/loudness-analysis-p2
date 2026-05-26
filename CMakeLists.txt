@@ -15,14 +15,16 @@ add_executable(
         src/main/controllers/DevelopmentController.cpp
 )
 
-file(GLOB_RECURSE RESOURCE_FILES "src/main/resources/*")
-file(COPY ${CMAKE_CURRENT_SOURCE_DIR}/src/resources DESTINATION ${CMAKE_CURRENT_BINARY_DIR})
+set(RESOURCE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/resources")
+set(RESOURCE_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/resources")
 
-add_custom_target(CopyResources ALL
-        COMMAND ${CMAKE_COMMAND} -E copy_directory
-        ${CMAKE_CURRENT_SOURCE_DIR}/src/main/resources
-        $<TARGET_FILE_DIR:loudness-analysis>
-        DEPENDS ${RESOURCE_FILES}
+target_compile_definitions(loudness-analysis PRIVATE
+        SPROUT_SOURCE_RES_DIR="${RESOURCE_SOURCE_DIR}"
+        SPROUT_BINARY_RES_DIR="${RESOURCE_BINARY_DIR}"
 )
 
-add_dependencies(loudness-analysis CopyResources)
+add_custom_command(TARGET loudness-analysis POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${RESOURCE_SOURCE_DIR}"
+        "${RESOURCE_BINARY_DIR}"
+)

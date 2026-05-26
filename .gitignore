@@ -40,8 +40,6 @@
 
 # Build directories
 build/
-Build/
-build-*/
 
 # CMake generated files
 CMakeFiles/
@@ -73,3 +71,6 @@ Testing/
 
 # MacOS
 .DS_Store
+
+# Environment files
+.env
