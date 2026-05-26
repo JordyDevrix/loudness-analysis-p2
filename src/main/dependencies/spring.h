@@ -25,6 +25,13 @@
 #include <ctime>
 #include <iomanip>
 #include "toml.hpp"
+#include <any>
+#include <map>
+#include <type_traits>
+
+// A neat helper to eliminate the 4-line TOML boilerplate
+#define BIND_TOML(section, key, type, setterMethod) \
+if (auto val = config[section][key].value<type>()) { this->setterMethod(*val); }
 
 namespace SproutBoot
 {
@@ -36,8 +43,6 @@ namespace SproutBoot
      /____/ .___/_/   \____/\__,_/\__/  /_____/\____/\____/\__/
          /_/
     )";
-    const std::string version = "0.0.1-alpha";
-
     using Request = httplib::Request;
     using Response = httplib::Response;
     using Handler = std::function<void(const Request&, Response&)>;
@@ -62,6 +67,19 @@ namespace SproutBoot
 
     class Logger
     {
+    public:
+        static String toString(const LogLevel level)
+        {
+            switch (level)
+            {
+            case LogLevel::INFO: return "INFO";
+            case LogLevel::WARN: return "WARN";
+            case LogLevel::ERR: return "ERROR";
+            case LogLevel::DEBUG: return "DEBUG";
+            default: return "UNKNOWN";
+            }
+        }
+
     private:
         static LogLevel& getGlobalLevel()
         {
@@ -86,17 +104,10 @@ namespace SproutBoot
                 return;
             }
 
-            String levelStr;
-            switch (level)
+            String levelStr = toString(level);
+            if (levelStr.length() == 4)
             {
-            case LogLevel::INFO: levelStr = "INFO ";
-                break;
-            case LogLevel::WARN: levelStr = "WARN ";
-                break;
-            case LogLevel::ERR: levelStr = "ERROR";
-                break;
-            case LogLevel::DEBUG: levelStr = "DEBUG";
-                break;
+                levelStr += " ";
             }
 
             const String formattedMessage = "[" + getTimestamp() + "] [" + levelStr + "] [SproutBoot] " + message;
@@ -115,6 +126,11 @@ namespace SproutBoot
         static void setLevel(const LogLevel level)
         {
             getGlobalLevel() = level;
+        }
+
+        static LogLevel getLevel()
+        {
+            return getGlobalLevel();
         }
 
         static void debug(const String& message) { log(LogLevel::DEBUG, message); }
@@ -165,29 +181,47 @@ namespace SproutBoot
             return *this;
         }
 
+        ApplicationContext& appVersion(const String& version)
+        {
+            m_application_version = version;
+            return *this;
+        }
+
+        ApplicationContext& appName(const String& name)
+        {
+            m_application_name = name;
+            return *this;
+        }
+
+        ApplicationContext& appDescription(const String& description)
+        {
+            m_application_description = description;
+            return *this;
+        }
+
+        ApplicationContext& appAuthor(const String& author)
+        {
+            m_application_author = author;
+            return *this;
+        }
+
+
         ApplicationContext& loadConfig(const String& filename = "resources/application.toml")
         {
             try
             {
-                // Parse the TOML file
                 toml::table config = toml::parse_file(filename);
 
-                // 1. Read Server Settings
-                if (auto hostVal = config["server"]["host"].value<std::string>())
-                {
-                    host(*hostVal); // Calls your existing fluent method!
-                }
-                if (auto portVal = config["server"]["port"].value<int>())
-                {
-                    port(*portVal);
-                }
-                if (auto contextVal = config["server"]["servlet_context"].value<std::string>())
-                {
-                    servletContext(*contextVal);
-                }
+                BIND_TOML("server", "host", String, host);
+                BIND_TOML("server", "port", int, port);
+                BIND_TOML("server", "servlet_context", String, servletContext);
 
-                // 2. Read Logging Settings
-                if (auto levelVal = config["logging"]["level"].value<std::string>())
+                BIND_TOML("app", "version", String, appVersion);
+                BIND_TOML("app", "name", String, appName);
+                BIND_TOML("app", "description", String, appDescription);
+                BIND_TOML("app", "author", String, appAuthor);
+
+                if (auto levelVal = config["logging"]["level"].value<String>())
                 {
                     String lvl = *levelVal;
                     if (lvl == "DEBUG") logLevel(LogLevel::DEBUG);
@@ -285,8 +319,6 @@ namespace SproutBoot
 
         void run()
         {
-            std::cout << asciiArt << std::endl;
-            Logger::info("Starting SproutBoot version: " + version);
             httplib::Server svr;
 
             for (const Route& route : routes)
@@ -322,7 +354,18 @@ namespace SproutBoot
                 Logger::warn("No configuration found. Auto-configuring default settings...");
             }
 
+            Logger::info("Log level: " + Logger::toString(Logger::getLevel()));
+
+            if (!m_application_name.empty() || !m_application_version.empty())
+            {
+                Logger::info(
+                    (!m_application_name.empty() ? "Application: " + m_application_name : std::string("")) +
+                    (!m_application_version.empty() ? " version: " + m_application_version : std::string(""))
+                );
+            }
+
             Logger::info("Server started listening on http://" + m_host + ":" + std::to_string(m_port));
+
 
             if (!svr.listen(m_host.c_str(), m_port))
             {
@@ -334,10 +377,21 @@ namespace SproutBoot
         std::vector<Route> routes;
         String m_host = "0.0.0.0";
         String m_servletContext = "";
+        String m_sprout_version = "0.0.1-alpha";
+
+        String m_application_version = "";
+        String m_application_name = "";
+        String m_application_description = "";
+        String m_application_author = "";
+
         int m_port = 8080;
         bool m_isConfigured = false;
 
-        ApplicationContext() = default;
+        ApplicationContext()
+        {
+            std::cout << asciiArt << std::endl;
+            Logger::info("Sprout Boot version: " + m_sprout_version);
+        };
     };
 
     class RestController
@@ -427,5 +481,8 @@ namespace SproutBoot
         SproutBoot::ApplicationContext::getInstance().registerRoute(SproutBoot::HttpMethod::DEL, path, handler); \
         return true; \
     }();
+
+#define BIND_TOML(section, key, type, setterMethod) \
+if (auto val = config[section][key].value<type>()) { this->setterMethod(*val); }
 
 #endif

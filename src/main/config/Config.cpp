@@ -2,20 +2,17 @@
 #include <cstdlib>
 #include <string>
 #include "../dependencies/spring.h"
+#include "Config.h"
 
-int config() {
-    // Attempt to read the secret from the environment
-    const char* api_key_env = std::getenv("MY_API_KEY");
+using namespace SproutBoot;
 
-    if (api_key_env == nullptr) {
-        std::cerr << "Error: MY_API_KEY environment variable is not set." << std::endl;
-        return 1;
+String getRequiredEnvVar(const String& key) {
+    const char* val = std::getenv(key.c_str());
+
+    if (val == nullptr) {
+        Logger::error("Startup Error: Missing required environment variable -> " + key);
+        std::exit(EXIT_FAILURE);
     }
 
-    SproutBoot::String api_key(api_key_env);
-
-    // Use the API key...
-    SproutBoot::Logger::debug("Successfully read API key from environment");
-
-    return 0;
+    return String(val);
 }

@@ -2,28 +2,33 @@
 
 using namespace SproutBoot;
 
-class DevelopmentController : public RestController {
+class DevelopmentController : public RestController
+{
 public:
-    DevelopmentController() : RestController("/v1/dev") {
+    DevelopmentController() : RestController("/v1/dev")
+    {
         getMapping("/test", testEndpoint);
         getMapping("/test/:index", testEndPoint2);
     }
 
-    static String testEndpoint() {
-        std::cout << "Received test request" << std::endl;
+    static String testEndpoint()
+    {
+        Logger::info("Received test request");
         return "Test endpoint is working!";
     }
 
-    static void testEndPoint2(const Request& req) {
-        if (!req.path_params.contains("index")) {
-            std::cout << "Error: 'index' parameter is missing in the request path." << std::endl;
+    static void testEndPoint2(const Request& req)
+    {
+        if (!req.path_params.contains("index"))
+        {
+            Logger::error("Missing path parameter: index");
             return;
         }
 
         const String& indexStr = req.path_params.at("index");
         const int idx = std::stoi(indexStr);
 
-        std::cout << "Received number: " << idx + 32 << std::endl;
+        Logger::info("Received test request with index: " + std::to_string(idx));
     }
 };
 
