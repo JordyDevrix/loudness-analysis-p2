@@ -66,8 +66,9 @@ Testing/
 .cache/
 
 # ide
-.idea/
 .vscode/
+.idea/*
+!.idea/misc.xml
 
 # MacOS
 .DS_Store
