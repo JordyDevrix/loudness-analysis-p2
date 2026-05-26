@@ -1,0 +1,14 @@
+stages:
+  - release
+
+release:
+  stage: release
+  image: node:18-alpine
+  variables:
+    GITLAB_TOKEN: $GITLAB_RELEASE_TOKEN
+  before_script:
+    - npm install -g semantic-release @semantic-release/gitlab
+  script:
+    - semantic-release
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
