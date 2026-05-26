@@ -5,9 +5,11 @@ release:
   stage: release
   image: node:18-alpine
   variables:
-    GITLAB_TOKEN: $GITLAB_RELEASE_TOKEN
+    GL_TOKEN: $GITLAB_RELEASE_TOKEN
   before_script:
     - npm install -g semantic-release @semantic-release/gitlab
+    - git config --global user.email "ci@gitlab.com"
+    - git config --global user.name "GitLab CI"
   script:
     - semantic-release
   rules:
