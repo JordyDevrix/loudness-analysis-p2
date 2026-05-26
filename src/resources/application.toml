@@ -1,0 +1,9 @@
+# application.toml
+
+[server]
+host = "0.0.0.0"
+port = 8080
+servlet_context = "/api"
+
+[logging]
+level = "INFO"

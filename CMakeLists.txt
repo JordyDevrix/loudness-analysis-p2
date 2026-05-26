@@ -3,9 +3,27 @@ project(loudness-analysis)
 
 set(CMAKE_CXX_STANDARD 23)
 
-add_executable(loudness-analysis main.cpp
-        dependencies/httplib.h
-        controllers/HomeController.cpp
-        controllers/HomeController.h
-        controllers/AnalysisController.cpp
-        controllers/AnalysisController.h)
+add_executable(
+        loudness-analysis src/main/main.cpp
+        src/main/dependencies/httplib.h
+        src/main/controllers/AnalysisController.cpp
+        src/main/dependencies/toml.hpp
+        src/main/config/Config.cpp
+        src/main/dependencies/spring.h
+        src/main/dependencies/json.hpp
+        src/main/controllers/DevelopmentController.cpp
+)
+
+set(RESOURCE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/resources")
+set(RESOURCE_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/resources")
+
+target_compile_definitions(loudness-analysis PRIVATE
+        SPROUT_SOURCE_RES_DIR="${RESOURCE_SOURCE_DIR}"
+        SPROUT_BINARY_RES_DIR="${RESOURCE_BINARY_DIR}"
+)
+
+add_custom_command(TARGET loudness-analysis POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${RESOURCE_SOURCE_DIR}"
+        "${RESOURCE_BINARY_DIR}"
+)
