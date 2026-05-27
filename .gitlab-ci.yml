@@ -1,5 +1,6 @@
 stages:
   - release
+  - build
 
 release:
   stage: release
@@ -20,3 +21,28 @@ release:
     - semantic-release
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
+
+build:
+  stage: build
+  image: docker:26
+  services:
+    - docker:26-dind
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+    LATEST_TAG: $CI_REGISTRY_IMAGE:latest
+    DOCKER_BUILDKIT: "1"
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - |
+      docker build \
+        --cache-from "$LATEST_TAG" \
+        --build-arg BUILDKIT_INLINE_CACHE=1 \
+        -t "$IMAGE_TAG" \
+        -t "$LATEST_TAG" \
+        .
+    - docker push "$IMAGE_TAG"
+    - docker push "$LATEST_TAG"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
