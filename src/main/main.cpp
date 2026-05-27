@@ -5,7 +5,7 @@ using namespace SproutBoot;
 
 int main()
 {
-    // String envVar = getRequiredEnvVar("API_SECRET_KEY");
+    String envVar = getRequiredEnvVar("API_SECRET_KEY");
 
     ApplicationContext::getInstance()
         .loadConfig()
