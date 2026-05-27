@@ -3,6 +3,13 @@ project(loudness-analysis)
 
 set(CMAKE_CXX_STANDARD 23)
 
+execute_process(
+        COMMAND git describe --tags --always
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        OUTPUT_VARIABLE APP_VERSION
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+
 add_executable(
         loudness-analysis src/main/main.cpp
         src/main/dependencies/httplib.h
@@ -13,13 +20,13 @@ add_executable(
         src/main/dependencies/json.hpp
         src/main/controllers/DevelopmentController.cpp
 )
-
 set(RESOURCE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/resources")
 set(RESOURCE_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/resources")
 
 target_compile_definitions(loudness-analysis PRIVATE
         SPROUT_SOURCE_RES_DIR="${RESOURCE_SOURCE_DIR}"
         SPROUT_BINARY_RES_DIR="${RESOURCE_BINARY_DIR}"
+        APP_VERSION="${APP_VERSION}"
 )
 
 add_custom_command(TARGET loudness-analysis POST_BUILD
