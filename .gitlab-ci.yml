@@ -1,6 +1,7 @@
 stages:
+  - build_test
+  - security
   - release
-  - scan
   - build
 
 release:
@@ -22,6 +23,16 @@ release:
     - semantic-release
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
+
+mr_build_test:
+  stage: build_test
+  image: docker:26
+  services:
+    - docker:26-dind
+  script:
+    - docker build -t test-image .
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 build:
   stage: build
@@ -50,16 +61,14 @@ build:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
 
-trivy_scan:
-  stage: scan
+trivy_fs_scan:
+  stage: security
   image:
     name: aquasec/trivy:latest
     entrypoint: [""]
 
-  variables:
-    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
-
   script:
-    - trivy image --exit-code 1 --severity CRITICAL,HIGH "$IMAGE_TAG"
+    - trivy fs --severity CRITICAL,HIGH --exit-code 1 .
 
-  allow_failure: false
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
