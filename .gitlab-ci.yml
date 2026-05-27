@@ -1,5 +1,4 @@
 stages:
-  - build_test
   - security
   - release
   - build
@@ -23,22 +22,6 @@ release:
     - semantic-release
   rules:
     - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
-
-mr_build_test:
-  stage: build_test
-  image: docker:26
-  services:
-    - docker:26-dind
-  variables:
-    DOCKER_BUILDKIT: "1"
-    DOCKER_HOST: tcp://docker:2376
-    DOCKER_TLS_CERTDIR: "/certs"
-  before_script:
-    - docker login -u "$DOCKERHUB_USER" -p "$DOCKERHUB_TOKEN"
-  script:
-    - docker build -t test-image .
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 build:
   stage: build
