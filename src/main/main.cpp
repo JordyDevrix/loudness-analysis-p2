@@ -5,12 +5,20 @@ using namespace SproutBoot;
 
 int main()
 {
-    const String appVersion = APP_VERSION;
+    // const String appVersion = APP_VERSION;
+
+    String logLevel;
+    try {
+        logLevel = getRequiredEnvVar("LOG_LEVEL");
+    } catch (const std::exception& e) {
+        Logger::warn(e.what());
+        logLevel = "DEBUG";
+    }
 
     ApplicationContext::getInstance()
             .loadConfig()
-            .logLevel(LogLevel::DEBUG)
-            .appVersion(appVersion)
+            .logLevel(Logger::fromString(logLevel))
+            .appVersion(APP_VERSION)
             .appName("Loudness Analysis Service")
             .run();
 

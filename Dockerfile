@@ -42,6 +42,7 @@ COPY --from=build /app/${BUILD_DIR} /app/${BUILD_DIR}
 WORKDIR /app/${BUILD_DIR}
 
 ENV API_SECRET_KEY=your_secret_key_here
+ENV LOG_LEVEL=INFO
 
 EXPOSE 8080
 

@@ -19,6 +19,8 @@
 #include <vector>
 #include <functional>
 #include <iostream>
+#include <algorithm>
+#include <cctype>
 #include "httplib.h"
 #include "json.hpp"
 #include <chrono>
@@ -78,6 +80,19 @@ namespace SproutBoot
             case LogLevel::DEBUG: return "DEBUG";
             default: return "UNKNOWN";
             }
+        }
+
+        // Convert a string (case-insensitive) to a LogLevel. Unknown values default to INFO.
+        static LogLevel fromString(const String& levelStr)
+        {
+            String s = levelStr;
+            std::transform(s.begin(), s.end(), s.begin(), [](unsigned char c){ return std::toupper(c); });
+
+            if (s == "DEBUG") return LogLevel::DEBUG;
+            if (s == "INFO") return LogLevel::INFO;
+            if (s == "WARN" || s == "WARNING") return LogLevel::WARN;
+            if (s == "ERROR" || s == "ERR") return LogLevel::ERR;
+            return LogLevel::INFO;
         }
 
     private:
@@ -228,10 +243,7 @@ namespace SproutBoot
                 if (auto levelVal = config["logging"]["level"].value<String>())
                 {
                     String lvl = *levelVal;
-                    if (lvl == "DEBUG") logLevel(LogLevel::DEBUG);
-                    else if (lvl == "INFO") logLevel(LogLevel::INFO);
-                    else if (lvl == "WARN") logLevel(LogLevel::WARN);
-                    else if (lvl == "ERROR" || lvl == "ERR") logLevel(LogLevel::ERR);
+                    logLevel(Logger::fromString(lvl));
                 }
 
                 Logger::info("Loaded configuration from " + filename);
