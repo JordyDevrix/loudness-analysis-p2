@@ -29,6 +29,8 @@ mr_build_test:
   image: docker:26
   services:
     - docker:26-dind
+  before_script:
+    - docker login -u "$DOCKERHUB_USER" -p "$DOCKERHUB_TOKEN"
   script:
     - docker build -t test-image .
   rules:
@@ -66,9 +68,7 @@ trivy_fs_scan:
   image:
     name: aquasec/trivy:latest
     entrypoint: [""]
-
   script:
     - trivy fs --severity CRITICAL,HIGH --exit-code 1 .
-
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
