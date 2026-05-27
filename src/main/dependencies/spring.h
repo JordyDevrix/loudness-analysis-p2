@@ -116,6 +116,10 @@ namespace SproutBoot
             {
                 std::cerr << formattedMessage << std::endl;
             }
+            else if (level == LogLevel::WARN)
+            {
+                std::cout << "\033[33m" << formattedMessage << "\033[0m" << std::endl;
+            }
             else
             {
                 std::cout << formattedMessage << std::endl;
@@ -319,7 +323,8 @@ namespace SproutBoot
 
         void run()
         {
-            httplib::Server svr;
+            // Create server instance and keep it as a member so we can stop it
+            m_server = std::make_unique<httplib::Server>();
 
             for (const Route& route : routes)
             {
@@ -338,13 +343,13 @@ namespace SproutBoot
 
                 switch (route.method)
                 {
-                case HttpMethod::GET: svr.Get(fullPath, route.handler);
+                case HttpMethod::GET: m_server->Get(fullPath, route.handler);
                     break;
-                case HttpMethod::POST: svr.Post(fullPath, route.handler);
+                case HttpMethod::POST: m_server->Post(fullPath, route.handler);
                     break;
-                case HttpMethod::PUT: svr.Put(fullPath, route.handler);
+                case HttpMethod::PUT: m_server->Put(fullPath, route.handler);
                     break;
-                case HttpMethod::DEL: svr.Delete(fullPath, route.handler);
+                case HttpMethod::DEL: m_server->Delete(fullPath, route.handler);
                     break;
                 }
             }
@@ -364,20 +369,45 @@ namespace SproutBoot
                 );
             }
 
-            Logger::info("Server started listening on http://" + m_host + ":" + std::to_string(m_port));
+            Logger::info("Server starting on http://" + m_host + ":" + std::to_string(m_port));
 
+            // Register simple signal handlers that will notify the run loop to shut down.
+            std::signal(SIGINT, [](int){ ApplicationContext::s_signal_received.store(true); });
+            std::signal(SIGTERM, [](int){ ApplicationContext::s_signal_received.store(true); });
 
-            if (!svr.listen(m_host.c_str(), m_port))
+            // Start server in a background thread so we can control shutdown from this thread.
+            m_server_thread = std::thread([this]() {
+                if (!m_server->listen(m_host.c_str(), m_port))
+                {
+                    Logger::error("Could not start server on " + m_host + ":" + std::to_string(m_port));
+                }
+            });
+
+            // Wait for a termination signal.
+            while (!s_signal_received.load())
             {
-                Logger::error("Could not start server on " + m_host + ":" + std::to_string(m_port));
+                std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }
+
+            Logger::info("Shutdown signal received. Shutting down server...");
+            if (m_server)
+            {
+                m_server->stop();
+            }
+
+            if (m_server_thread.joinable())
+            {
+                m_server_thread.join();
+            }
+
+            Logger::info("Server stopped.");
         }
 
     private:
         std::vector<Route> routes;
         String m_host = "0.0.0.0";
         String m_servletContext = "";
-        String m_sprout_version = "0.0.1-alpha";
+        String m_sprout_version = "1.0.0";
 
         String m_application_version = "";
         String m_application_name = "";
@@ -386,6 +416,14 @@ namespace SproutBoot
 
         int m_port = 8080;
         bool m_isConfigured = false;
+
+        // Server instance and thread for graceful shutdown handling
+        std::unique_ptr<httplib::Server> m_server;
+        std::thread m_server_thread;
+
+        // Signal flag shared with the signal handler. Using inline static to
+        // avoid multiple-definition issues in this header-only style library.
+        inline static std::atomic<bool> s_signal_received{false};
 
         ApplicationContext()
         {

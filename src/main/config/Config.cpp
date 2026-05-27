@@ -10,8 +10,7 @@ String getRequiredEnvVar(const String& key) {
     const char* val = std::getenv(key.c_str());
 
     if (val == nullptr) {
-        Logger::error("Startup Error: Missing required environment variable -> " + key);
-        std::exit(EXIT_FAILURE);
+        throw std::runtime_error("Error: Environment variable '" + key + "' is not set.");
     }
 
     return String(val);
