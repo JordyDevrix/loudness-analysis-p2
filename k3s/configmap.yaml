@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: loudness-analysis-config
+  labels:
+    app: loudness-analysis
+data:
+  LOG_LEVEL: "INFO"

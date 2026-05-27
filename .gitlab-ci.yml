@@ -2,6 +2,7 @@ stages:
   - security
   - release
   - build
+  - deploy
 
 release:
   stage: release
@@ -59,3 +60,25 @@ trivy_fs_scan:
     - trivy fs --severity CRITICAL,HIGH --exit-code 1 .
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+deploy:
+  stage: deploy
+  image: alpine/k8s:1.30.12
+  variables:
+    IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+  script:
+    - echo "$KUBE_CONFIG" | base64 -d > /tmp/kubeconfig
+    - export KUBECONFIG=/tmp/kubeconfig
+    - kubectl get pods -n handyjam --request-timeout=10s
+    - cd k3s
+    - kustomize edit set image loudness-analysis=$IMAGE_TAG
+    - cd ..
+    - kubectl apply -k k3s/
+    - rm -f /tmp/kubeconfig
+  environment:
+    name: production
+    url: https://handyjam.nl/api/loudness
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  needs:
+    - build
