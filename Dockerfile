@@ -23,6 +23,7 @@ COPY . .
 ARG BUILD_TYPE=Release
 ARG BUILD_DIR=build/cmake-build-prod
 
+RUN apt-get install -y git
 RUN cmake -S . -B "${BUILD_DIR}" -G Ninja -DCMAKE_BUILD_TYPE="${BUILD_TYPE}"
 RUN cmake --build "${BUILD_DIR}"
 

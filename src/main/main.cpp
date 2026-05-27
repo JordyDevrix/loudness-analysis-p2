@@ -5,16 +5,12 @@ using namespace SproutBoot;
 
 int main()
 {
-    try {
-        String envVar = getRequiredEnvVar("API_SECRET_KEY");
-    } catch (std::exception &e) {
-        Logger::warn(e.what());
-    }
+    const String appVersion = APP_VERSION;
 
     ApplicationContext::getInstance()
             .loadConfig()
             .logLevel(LogLevel::DEBUG)
-            .appVersion("v2.0.1-alpha")
+            .appVersion(appVersion)
             .appName("Loudness Analysis Service")
             .run();
 
