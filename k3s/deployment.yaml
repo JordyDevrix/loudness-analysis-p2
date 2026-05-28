@@ -40,6 +40,16 @@ spec:
               containerPort: 8080
               protocol: TCP
 
+          envFrom:
+            - configMapRef:
+                name: loudness-analysis-config
+
+          env:
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+
           resources:
             requests:
               cpu: "250m"
