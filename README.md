@@ -4,13 +4,26 @@ This repository contains the code for the loudness analysis of audiofiles.
 
 ## Install & Usage
 
-To run and develop this API locally, you have to make sure CMake and git is installed on your system.
+Pre-requisites:
+- CMake 3.20 or higher
+- Git
+- C++23 compatible compiler
+- [vcpkg](https://learn.microsoft.com/en-us/vcpkg/get_started/get-started) for dependency management
+
+Development recommendations:
+- [CLion IDE](https://www.jetbrains.com/clion/promo) for development and debugging (other IDEs have not been tested)
+- Have vcpkg added to your PATH for easier usage
 
 Clone the repository with ssh:
 
 ```bash
 git clone git@gitlab.inf-hsleiden.nl:org/st/inf/software-engineering-2/25-26-bpset/groep-02/loudness-analysis.git
 cd loudness-analysis
+```
+
+Install the dependencies with vcpkg:
+```bash
+vcpkg install
 ```
 
 Create build directories for the debug and release builds:
