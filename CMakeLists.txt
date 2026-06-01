@@ -10,18 +10,27 @@ execute_process(
         OUTPUT_STRIP_TRAILING_WHITESPACE
 )
 
+find_package(fmt CONFIG REQUIRED)
+find_package(httplib CONFIG REQUIRED)
+find_package(nlohmann_json CONFIG REQUIRED)
+find_package(tomlplusplus CONFIG REQUIRED)
+
 add_executable(
         loudness-analysis src/main/main.cpp
-        src/main/dependencies/httplib.h
         src/main/controllers/AnalysisController.cpp
-        src/main/dependencies/toml.hpp
         src/main/config/Config.cpp
         src/main/dependencies/spring.h
-        src/main/dependencies/json.hpp
         src/main/controllers/DevelopmentController.cpp
 )
 set(RESOURCE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/resources")
 set(RESOURCE_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/resources")
+
+target_link_libraries(loudness-analysis PRIVATE
+        fmt::fmt
+        httplib::httplib
+        nlohmann_json::nlohmann_json
+        tomlplusplus::tomlplusplus
+)
 
 target_compile_definitions(loudness-analysis PRIVATE
         SPROUT_SOURCE_RES_DIR="${RESOURCE_SOURCE_DIR}"
