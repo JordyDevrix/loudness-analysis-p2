@@ -1,0 +1,10 @@
+{
+  "name": "loudness-analysis",
+  "version-string": "0.1.0",
+  "dependencies": [
+    "nlohmann-json",
+    "cpp-httplib",
+    "tomlplusplus"
+  ]
+}
+
