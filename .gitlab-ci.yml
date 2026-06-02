@@ -8,3 +8,4 @@ include:
   - local: "ci/build.yml"
   - local: "ci/deploy.yml"
   - local: "ci/release.yml"
+  - local: "ci/security.yml"
