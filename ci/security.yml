@@ -1,0 +1,9 @@
+trivy_fs_scan:
+  stage: security
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  script:
+    - trivy fs --severity CRITICAL,HIGH --exit-code 1 .
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
