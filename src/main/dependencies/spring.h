@@ -21,12 +21,12 @@
 #include <iostream>
 #include <algorithm>
 #include <cctype>
-#include "httplib.h"
-#include "json.hpp"
+#include <httplib.h>
+#include <nlohmann/json.hpp>
 #include <chrono>
 #include <ctime>
 #include <iomanip>
-#include "toml.hpp"
+#include <toml++/toml.hpp>
 #include <any>
 #include <map>
 #include <type_traits>

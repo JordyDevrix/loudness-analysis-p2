@@ -2,7 +2,7 @@
 #include <cstdio>
 #include <string>
 #include <stdexcept>
-#include "../dependencies/json.hpp"
+#include <nlohmann/json.hpp>
 
 class FFmpegService {
 public:
