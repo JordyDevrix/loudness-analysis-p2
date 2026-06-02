@@ -8,24 +8,40 @@ RUN apt-get update \
         curl \
         ninja-build \
         ca-certificates \
+        git \
+        curl \
+        zip \
+        unzip \
+        tar \
+        python3 \
+        python3-venv \
+        pkg-config \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Latest CMake via pip to satisfy minimum version requirement >= 4.2
-RUN apt-get update && apt-get install -y python3-pip python3-venv \
-    && python3 -m venv /opt/venv \
+RUN python3 -m venv /opt/venv \
     && /opt/venv/bin/pip install --upgrade pip \
-    && /opt/venv/bin/pip install cmake
+    && /opt/venv/bin/pip install cmake \
+    && ln -s /opt/venv/bin/cmake /usr/local/bin/cmake
 
-ENV PATH="/opt/venv/bin:$PATH"
+WORKDIR /opt/vcpkg
+RUN git clone https://github.com/microsoft/vcpkg.git . \
+    && ./bootstrap-vcpkg.sh
+
+ENV VCPKG_ROOT="/opt/vcpkg"
+ENV PATH="${VCPKG_ROOT}:${PATH}"
+ENV CMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake
+
+RUN echo $PATH
+
+WORKDIR /app
 
 COPY . .
 
-ARG BUILD_TYPE=Release
-ARG BUILD_DIR=build/cmake-build-prod
+RUN vcpkg install
 
-RUN apt-get install -y git
-RUN cmake -S . -B "${BUILD_DIR}" -G Ninja -DCMAKE_BUILD_TYPE="${BUILD_TYPE}"
-RUN cmake --build "${BUILD_DIR}"
+RUN cmake --preset release
+
+RUN cmake --build --preset release
 
 FROM ubuntu:24.04 AS runtime
 
@@ -37,7 +53,7 @@ RUN apt-get update \
 
 ARG BUILD_DIR=build/cmake-build-prod
 
-COPY --from=build /app/${BUILD_DIR} /app/${BUILD_DIR}
+COPY --from=build /app/build/release /app/${BUILD_DIR}
 
 WORKDIR /app/${BUILD_DIR}
 

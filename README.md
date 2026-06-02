@@ -9,6 +9,7 @@ Pre-requisites:
 - Git
 - C++23 compatible compiler
 - [vcpkg](https://learn.microsoft.com/en-us/vcpkg/get_started/get-started) for dependency management
+- pkg-config for finding the dependencies (should be installed with vcpkg)
 
 Development recommendations:
 - [CLion IDE](https://www.jetbrains.com/clion/promo) for development and debugging (other IDEs have not been tested)
