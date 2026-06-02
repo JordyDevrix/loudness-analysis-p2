@@ -1,0 +1,19 @@
+release:
+  stage: release
+  image: node:22-alpine
+  variables:
+    GL_TOKEN: $GITLAB_RELEASE_TOKEN
+  before_script:
+    - apk add --no-cache git
+    - npm install -g
+      semantic-release
+      @semantic-release/git
+      @semantic-release/gitlab
+      @semantic-release/commit-analyzer
+      @semantic-release/release-notes-generator
+    - git config --global user.email "ci@gitlab.com"
+    - git config --global user.name "GitLab CI"
+  script:
+    - semantic-release
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && $CI_PIPELINE_SOURCE == "push"'
