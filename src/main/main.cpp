@@ -16,6 +16,7 @@ int main()
     }
 
     ApplicationContext::getInstance()
+            .port(8080)
             .loadConfig()
             .logLevel(Logger::fromString(logLevel))
             .appVersion(APP_VERSION)
