@@ -1,5 +1,7 @@
 # Loudness Analysis
 
+![Banner](assets/banner.png)
+
 This repository contains the code for the loudness analysis of audiofiles.
 
 ## Table of Contents
