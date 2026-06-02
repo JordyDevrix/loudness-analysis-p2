@@ -1,5 +1,6 @@
 stages:
   - security
+  - quality
   - release
   - build
   - deploy
@@ -7,5 +8,6 @@ stages:
 include:
   - local: "ci/build.yml"
   - local: "ci/deploy.yml"
+  - local: "ci/quality.yml"
   - local: "ci/release.yml"
   - local: "ci/security.yml"
