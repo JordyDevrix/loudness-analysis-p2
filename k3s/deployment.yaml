@@ -74,7 +74,13 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: indexing-library
+              mountPath: /opt/indexing-library
+              readOnly: true
 
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: indexing-library
+          persistentVolumeClaim:
+            claimName: indexing-library
