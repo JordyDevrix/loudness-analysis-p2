@@ -1,8 +1,9 @@
 {
   "dependencies": [
-    "fmt",
     "cpp-httplib",
+    "fmt",
     "nlohmann-json",
-    "tomlplusplus"
+    "tomlplusplus",
+    "amqpcpp"
   ]
 }
