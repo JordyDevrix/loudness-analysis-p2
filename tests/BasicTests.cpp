@@ -9,7 +9,7 @@ TEST_CASE("Logger::fromString parses expected levels", "[logger]")
     REQUIRE(Logger::fromString("debug") == LogLevel::DEBUG);
     REQUIRE(Logger::fromString("INFO") == LogLevel::INFO);
     REQUIRE(Logger::fromString("warning") == LogLevel::WARN);
-    REQUIRE(Logger::fromString("er") == LogLevel::ERR);
+    REQUIRE(Logger::fromString("err") == LogLevel::ERR);
     REQUIRE(Logger::fromString("anything-else") == LogLevel::INFO);
 }
 
