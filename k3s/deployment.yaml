@@ -82,5 +82,7 @@ spec:
         - name: tmp
           emptyDir: {}
         - name: indexing-library
-          persistentVolumeClaim:
-            claimName: indexing-library
+          hostPath:
+            path: /data/library
+            type: DirectoryOrCreate
+
