@@ -3,6 +3,7 @@
     "fmt",
     "cpp-httplib",
     "nlohmann-json",
-    "tomlplusplus"
+    "tomlplusplus",
+    "catch2"
   ]
 }

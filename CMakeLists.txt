@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 4.2)
 project(loudness-analysis)
 
 set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+include(CTest)
 
 execute_process(
         COMMAND git describe --tags --always
@@ -43,3 +46,8 @@ add_custom_command(TARGET loudness-analysis POST_BUILD
         "${RESOURCE_SOURCE_DIR}"
         "${RESOURCE_BINARY_DIR}"
 )
+
+if (BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
+
