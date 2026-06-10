@@ -10,6 +10,7 @@ public:
         if (!fp) {
             nlohmann::json err;
             err["error"] = "Could not open file: " + filepath;
+            SproutBoot::Logger::error(err.dump());
             return err.dump();
         }
 

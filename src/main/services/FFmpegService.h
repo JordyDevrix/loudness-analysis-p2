@@ -10,6 +10,7 @@ public:
         nlohmann::json result;
         if (!filepointer) {
             result["error"] = "Invalid file pointer";
+            SproutBoot::Logger::error("Received null file pointer for analysis");
             return result;
         }
 
@@ -19,6 +20,7 @@ public:
         FILE* pipe = popen(cmd.c_str(), "r");
         if (!pipe) {
             result["error"] = "Failed to launch ffmpeg";
+            SproutBoot::Logger::error("Failed to launch ffmpeg");
             return result;
         }
 
@@ -46,7 +48,9 @@ public:
 
         if (!result.contains("input_integrated")) {
             result["error"] = "Could not parse loudness from stream";
+            SproutBoot::Logger::error("Could not parse loudness from stream");
             result["ffmpeg_output"] = output; // Optional debug info
+            SproutBoot::Logger::debug("FFmpeg output:\n" + output);
         }
 
         return result;
