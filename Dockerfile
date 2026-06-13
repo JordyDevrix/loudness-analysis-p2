@@ -48,7 +48,7 @@ FROM ubuntu:24.04 AS runtime
 WORKDIR /app
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates \
+    && apt-get install -y --no-install-recommends ca-certificates ffmpeg\
     && rm -rf /var/lib/apt/lists/*
 
 ARG BUILD_DIR=build/cmake-build-prod

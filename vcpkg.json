@@ -4,6 +4,7 @@
     "fmt",
     "nlohmann-json",
     "tomlplusplus",
+    "catch2",
     "amqpcpp"
   ]
 }
