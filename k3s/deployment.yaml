@@ -31,6 +31,9 @@ spec:
       terminationGracePeriodSeconds: 30
       automountServiceAccountToken: false
 
+      imagePullSecrets:
+        - name: hsleiden-loudness-analysis
+
       containers:
         - name: loudness-analysis
           image: loudness-analysis:latest
@@ -52,7 +55,7 @@ spec:
 
           resources:
             requests:
-              cpu: "100m"
+              cpu: "75m"
               memory: "256Mi"
             limits:
               cpu: "250m"
