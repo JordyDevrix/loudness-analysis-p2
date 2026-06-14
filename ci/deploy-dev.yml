@@ -6,15 +6,15 @@ deploy:
   script:
     - echo "$KUBE_CONFIG" | base64 -d > /tmp/kubeconfig
     - export KUBECONFIG=/tmp/kubeconfig
-    - kubectl get pods -n handyjam --request-timeout=10s
-    - cd k3s
+    - kubectl get pods -n handyjam-dev --request-timeout=10s
+    - cd k3s-dev
     - kustomize edit set image loudness-analysis=$IMAGE_TAG
     - cd ..
     - kubectl apply -k k3s-dev/
     - rm -f /tmp/kubeconfig
   environment:
-    name: production
-    url: https://handyjam.nl/api/loudness
+    name: development
+    url: https://dev.handyjam.nl/api/loudness
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev"'
   needs:
