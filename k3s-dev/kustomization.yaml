@@ -5,9 +5,7 @@ kind: Kustomization
 namespace: handyjam-dev
 
 resources:
-  - ../k3s/configmap.yaml
-  - ../k3s/deployment.yaml
-  - ../k3s/service.yaml
+  - ../k3s/
 
 images:
   - name: loudness-analysis
