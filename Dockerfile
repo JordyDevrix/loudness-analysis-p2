@@ -51,15 +51,31 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates ffmpeg\
     && rm -rf /var/lib/apt/lists/*
 
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
 ARG BUILD_DIR=build/cmake-build-prod
 
 COPY --from=build /app/build/release /app/${BUILD_DIR}
 
+COPY python-rabbitmq/sidecar.py /app/${BUILD_DIR}/
+
 WORKDIR /app/${BUILD_DIR}
+
+RUN echo '#!/bin/bash\n\
+echo "Starting C++ HTTP Server..."\n\
+./loudness-analysis &\n\
+\n\
+echo "Waiting 2 seconds for C++ server to boot..."\n\
+sleep 2\n\
+\n\
+echo "Starting Python RabbitMQ Sidecar..."\n\
+uv run sidecar.py\n\
+' > start.sh && chmod +x start.sh
 
 ENV API_SECRET_KEY=your_secret_key_here
 ENV LOG_LEVEL=INFO
 
 EXPOSE 8080
 
-ENTRYPOINT ["./loudness-analysis"]
+ENTRYPOINT ["./start.sh"]
+#ENTRYPOINT ["./loudness-analysis"]

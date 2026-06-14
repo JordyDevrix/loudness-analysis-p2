@@ -18,6 +18,8 @@ public:
 
         String jsonResult = AnalysisFacade::analyzeFile(path);
 
+        Logger::debug("Finished analysis for file: " + jsonResult);
+
         return jsonResult;
     }
 };
