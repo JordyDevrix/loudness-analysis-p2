@@ -90,14 +90,14 @@ def main():
 
     # Now that connection is guaranteed, set up the channel
     channel = connection.channel()
-    channel.queue_declare(queue='loudness-tasks')
+    channel.queue_declare(queue='handyjam.loudness.tasks')
 
     # THE MAGIC FIX: Tell RabbitMQ to only give this worker 1 unacknowledged message at a time.
     channel.basic_qos(prefetch_count=1)
 
     # Bind the queue to our callback
     channel.basic_consume(
-        queue='loudness-tasks',
+        queue='handyjam.loudness.tasks',
         on_message_callback=callback,
         auto_ack=False # Must be False so we can manually ack after HTTP finishes
     )
