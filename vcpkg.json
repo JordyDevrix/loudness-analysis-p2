@@ -2,9 +2,10 @@
   "dependencies": [
     "catch2",
     "cpp-httplib",
+    "curl",
     "fmt",
     "nlohmann-json",
     "tomlplusplus",
-    "curl"
+    "amqpcpp"
   ]
 }

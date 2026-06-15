@@ -18,6 +18,7 @@ find_package(httplib CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 find_package(tomlplusplus CONFIG REQUIRED)
 find_package(CURL CONFIG REQUIRED)
+find_package(amqpcpp CONFIG REQUIRED)
 
 add_executable(
         loudness-analysis src/main/main.cpp
@@ -36,6 +37,7 @@ target_link_libraries(loudness-analysis PRIVATE
         nlohmann_json::nlohmann_json
         tomlplusplus::tomlplusplus
         CURL::libcurl
+        amqpcpp
 )
 
 target_compile_definitions(loudness-analysis PRIVATE
