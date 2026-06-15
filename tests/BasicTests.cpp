@@ -12,4 +12,3 @@ TEST_CASE("Logger::fromString parses expected levels", "[logger]")
     REQUIRE(Logger::fromString("err") == LogLevel::ERR);
     REQUIRE(Logger::fromString("anything-else") == LogLevel::INFO);
 }
-
