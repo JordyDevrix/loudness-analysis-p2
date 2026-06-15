@@ -17,6 +17,7 @@ find_package(fmt CONFIG REQUIRED)
 find_package(httplib CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 find_package(tomlplusplus CONFIG REQUIRED)
+find_package(CURL CONFIG REQUIRED)
 
 add_executable(
         loudness-analysis src/main/main.cpp
@@ -24,6 +25,7 @@ add_executable(
         src/main/config/Config.cpp
         src/main/dependencies/spring.h
         src/main/controllers/DevelopmentController.cpp
+        src/main/services/moodAnalysisService.h
 )
 set(RESOURCE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/resources")
 set(RESOURCE_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/resources")
@@ -33,6 +35,7 @@ target_link_libraries(loudness-analysis PRIVATE
         httplib::httplib
         nlohmann_json::nlohmann_json
         tomlplusplus::tomlplusplus
+        CURL::libcurl
 )
 
 target_compile_definitions(loudness-analysis PRIVATE
