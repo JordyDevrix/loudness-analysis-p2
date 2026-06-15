@@ -59,13 +59,13 @@ cmake --build --preset release
 Execute the debug build...:
 
 ```bash
-./build/debug/loudness_analysis
+./build/debug/loudness-analysis
 ```
 
 ...or execute the release build:
 
 ```bash
-./build/release/loudness_analysis
+./build/release/loudness-analysis
 ```
 
 ## Application configuration

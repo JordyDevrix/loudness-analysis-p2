@@ -2,10 +2,11 @@
 #include <string>
 #include "../clients/FileClient.h"
 #include "../services/FFmpegService.h"
+#include "../services/moodAnalysisService.h"
 
 class AnalysisFacade {
 public:
-    static std::string analyzeFile(const std::string& filepath) {
+    static std::string loudnessAnalyzeFile(const std::string& filepath) {
         FILE* fp = FileClient::getFilePointer(filepath);
         if (!fp) {
             nlohmann::json err;
@@ -36,5 +37,27 @@ public:
         }
 
         return out;
+    }
+
+    static std::string bpmAnalyzeFile(const std::string& filepath) {
+        FILE* fp = FileClient::getFilePointer(filepath);
+        if (!fp) {
+            nlohmann::json err;
+            err["error"] = "Could not open file: " + filepath;
+            SproutBoot::Logger::error(err.dump());
+            return err.dump();
+        }
+        return "{}";
+    }
+
+    static std::string moodAnalyzeFile(const std::string& filepath) {
+
+        SproutBoot::Logger::debug("Starting mood analysis for file: " + filepath);
+
+        SproutBoot::String result = MoodAnalysisService::serviceMoodAnalyzeFile(filepath);
+
+        SproutBoot::Logger::debug("Finished mood analysis for file: " + filepath + " Result: " + result);
+
+        return "{}";
     }
 };
