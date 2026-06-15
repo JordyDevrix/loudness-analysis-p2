@@ -37,7 +37,7 @@ spec:
       containers:
         - name: loudness-analysis
           image: loudness-analysis:latest
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 8080
