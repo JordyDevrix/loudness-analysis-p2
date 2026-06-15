@@ -2,6 +2,7 @@ stages:
   - security
   - release
   - build
+  - fuzzing
   - deploy
   - deploy-dev
 
@@ -11,3 +12,4 @@ include:
   - local: "ci/release.yml"
   - local: "ci/security.yml"
   - local: "ci/deploy-dev.yml"
+  - local: "ci/fuzzing.yml"
