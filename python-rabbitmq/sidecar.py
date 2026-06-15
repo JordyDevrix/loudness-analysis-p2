@@ -90,7 +90,6 @@ def main():
 
     # Now that connection is guaranteed, set up the channel
     channel = connection.channel()
-    # channel.queue_declare(queue='handyjam.loudness.tasks')
 
     # THE MAGIC FIX: Tell RabbitMQ to only give this worker 1 unacknowledged message at a time.
     channel.basic_qos(prefetch_count=1)
