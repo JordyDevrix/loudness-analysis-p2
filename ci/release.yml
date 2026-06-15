@@ -11,6 +11,7 @@ release:
       @semantic-release/gitlab
       @semantic-release/commit-analyzer
       @semantic-release/release-notes-generator
+      conventional-changelog-conventionalcommits
     - git config --global user.email "ci@gitlab.com"
     - git config --global user.name "GitLab CI"
   script:
