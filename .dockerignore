@@ -11,3 +11,4 @@ k3s-dev
 Dockerfile*
 docker-compose.yml
 Testing/
+ci/
