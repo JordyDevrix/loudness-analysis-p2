@@ -1,10 +1,8 @@
 stages:
-  - security
+  - test
   - release
   - build
-  - fuzzing
   - deploy
-  - deploy-dev
 
 include:
   - local: "ci/build.yml"
