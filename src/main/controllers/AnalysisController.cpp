@@ -40,11 +40,11 @@ public:
     static String analyzeMoodByFilepath(const Request& req)
     {
         const String& path = req.get_param_value("filepath");
-        Logger::debug("Starting BPM analysis for file: " + path);
+        Logger::debug("Starting mood analysis for file: " + path);
 
         String jsonResult = AnalysisFacade::moodAnalyzeFile(path);
 
-        Logger::debug("Finished BPM analysis for file: " + jsonResult);
+        Logger::debug("Finished mood analysis for file: " + jsonResult);
 
         return jsonResult;
     }

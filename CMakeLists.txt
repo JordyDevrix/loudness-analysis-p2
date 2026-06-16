@@ -26,6 +26,7 @@ add_executable(
         src/main/dependencies/spring.h
         src/main/controllers/DevelopmentController.cpp
         src/main/services/moodAnalysisService.h
+        src/main/controllers/MetricsController.cpp
 )
 set(RESOURCE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/resources")
 set(RESOURCE_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/resources")
