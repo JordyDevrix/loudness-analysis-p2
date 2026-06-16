@@ -1,6 +1,6 @@
 fuzzing:
   stage: fuzzing
-  image: registry.gitlab.com/security-products/api-security:6
+#  image: registry.gitlab.com/security-products/api-security:6
   services:
     - name: rabbitmq:3.13-alpine
       alias: rabbitmq
