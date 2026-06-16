@@ -30,6 +30,7 @@
 #include <any>
 #include <map>
 #include <type_traits>
+#include "MetricsRegistry.h"
 
 // A neat helper to eliminate the 4-line TOML boilerplate
 #define BIND_TOML(section, key, type, setterMethod) \
@@ -118,6 +119,9 @@ namespace SproutBoot
             {
                 return;
             }
+
+            // Record log count
+            MetricsRegistry::getInstance().recordLog(toString(level));
 
             String levelStr = toString(level);
             if (levelStr.length() == 4)
@@ -259,7 +263,32 @@ namespace SproutBoot
 
         void registerRoute(const HttpMethod method, const std::string& path, Handler handler)
         {
-            routes.push_back({method, path, handler});
+            const Handler wrappedHandler = [method, path, handler](const Request& req, Response& res)
+            {
+                if (path == "/metrics" || path == "/actuator/prometheus")
+                {
+                    handler(req, res);
+                    return;
+                }
+
+                auto start = std::chrono::high_resolution_clock::now();
+
+                handler(req, res);
+
+                auto end = std::chrono::high_resolution_clock::now();
+                std::chrono::duration<double> diff = end - start;
+                double seconds = diff.count();
+
+                String methodStr = "GET";
+                if (method == HttpMethod::POST) methodStr = "POST";
+                else if (method == HttpMethod::PUT) methodStr = "PUT";
+                else if (method == HttpMethod::DEL) methodStr = "DELETE";
+
+                String statusStr = std::to_string(res.status == 0 ? 200 : res.status);
+
+                MetricsRegistry::getInstance().recordHttpRequest(methodStr, path, statusStr, seconds);
+            };
+            routes.push_back({method, path, wrappedHandler});
         }
 
         template <typename T>
@@ -337,6 +366,15 @@ namespace SproutBoot
         {
             // Create server instance and keep it as a member so we can stop it
             m_server = std::make_unique<httplib::Server>();
+
+            m_server->Get("/actuator/prometheus", [](const Request& req, Response& res) {
+                res.set_content(MetricsRegistry::getInstance().toPrometheusFormat(), "text/plain");
+                res.status = 200;
+            });
+            m_server->Get("/metrics", [](const Request& req, Response& res) {
+                res.set_content(MetricsRegistry::getInstance().toPrometheusFormat(), "text/plain");
+                res.status = 200;
+            });
 
             for (const Route& route : routes)
             {
