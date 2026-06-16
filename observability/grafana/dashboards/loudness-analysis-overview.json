@@ -39,6 +39,28 @@
       },
       {
         "current": {},
+        "datasource": {
+          "type": "prometheus"
+        },
+        "definition": "label_values(handyjam_loudness_uptime_seconds{namespace=\"$namespace\"}, pod)",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Pod",
+        "multi": true,
+        "name": "pod",
+        "options": [],
+        "query": {
+          "query": "label_values(handyjam_loudness_uptime_seconds{namespace=\"$namespace\"}, pod)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "current": {},
         "hide": 0,
         "includeAll": false,
         "label": "Loki",
@@ -83,8 +105,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "handyjam_loudness_uptime_seconds{namespace=\"$namespace\", app=\"loudness-analysis\"}",
-          "legendFormat": "uptime"
+          "expr": "handyjam_loudness_uptime_seconds{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}",
+          "legendFormat": "{{pod}}"
         }
       ],
       "options": {
@@ -124,8 +146,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "process_resident_memory_bytes{namespace=\"$namespace\", app=\"loudness-analysis\"}",
-          "legendFormat": "memory"
+          "expr": "process_resident_memory_bytes{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}",
+          "legendFormat": "{{pod}}"
         }
       ],
       "options": {
@@ -181,8 +203,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "process_resident_memory_bytes{namespace=\"$namespace\", app=\"loudness-analysis\"}",
-          "legendFormat": "memory"
+          "expr": "process_resident_memory_bytes{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}",
+          "legendFormat": "{{pod}}"
         }
       ],
       "options": {
@@ -217,8 +239,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(process_cpu_seconds_total{namespace=\"$namespace\", app=\"loudness-analysis\"}[1m]) * 100",
-          "legendFormat": "cpu %"
+          "expr": "rate(process_cpu_seconds_total{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}[1m]) * 100",
+          "legendFormat": "{{pod}}"
         }
       ],
       "options": {
@@ -274,8 +296,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "rate(process_cpu_seconds_total{namespace=\"$namespace\", app=\"loudness-analysis\"}[1m]) * 100",
-          "legendFormat": "cpu %"
+          "expr": "rate(process_cpu_seconds_total{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}[1m]) * 100",
+          "legendFormat": "{{pod}}"
         }
       ],
       "options": {
@@ -310,8 +332,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(handyjam_loudness_songs_analyzed_total{namespace=\"$namespace\", app=\"loudness-analysis\"})",
-          "legendFormat": "analyzed"
+          "expr": "sum by (pod) (handyjam_loudness_songs_analyzed_total{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"})",
+          "legendFormat": "{{pod}}"
         }
       ],
       "options": {
@@ -363,8 +385,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "(sum(handyjam_loudness_songs_analyzed_total{namespace=\"$namespace\", app=\"loudness-analysis\"}) / (sum(handyjam_loudness_songs_analyzed_total{namespace=\"$namespace\", app=\"loudness-analysis\"}) + sum(handyjam_loudness_songs_failed_total{namespace=\"$namespace\", app=\"loudness-analysis\"})) * 100) or vector(100)",
-          "legendFormat": "success %"
+          "expr": "(sum by (pod) (handyjam_loudness_songs_analyzed_total{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}) / (sum by (pod) (handyjam_loudness_songs_analyzed_total{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}) + sum by (pod) (handyjam_loudness_songs_failed_total{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"})) * 100) or (handyjam_loudness_uptime_seconds{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"} * 0 + 100)",
+          "legendFormat": "{{pod}}"
         }
       ],
       "options": {
@@ -420,8 +442,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(handyjam_loudness_songs_failed_total{namespace=\"$namespace\", app=\"loudness-analysis\"})",
-          "legendFormat": "failed"
+          "expr": "sum by (pod) (handyjam_loudness_songs_failed_total{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"})",
+          "legendFormat": "{{pod}}"
         }
       ],
       "options": {
@@ -472,13 +494,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (type) (rate(handyjam_loudness_songs_analyzed_total{namespace=\"$namespace\", app=\"loudness-analysis\"}[2m]))",
-          "legendFormat": "Success {{type}}"
+          "expr": "sum by (type, pod) (rate(handyjam_loudness_songs_analyzed_total{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}[2m]))",
+          "legendFormat": "Success {{type}} - {{pod}}"
         },
         {
           "refId": "B",
-          "expr": "sum by (type) (rate(handyjam_loudness_songs_failed_total{namespace=\"$namespace\", app=\"loudness-analysis\"}[2m]))",
-          "legendFormat": "Failed {{type}}"
+          "expr": "sum by (type, pod) (rate(handyjam_loudness_songs_failed_total{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}[2m]))",
+          "legendFormat": "Failed {{type}} - {{pod}}"
         }
       ],
       "options": {
@@ -524,8 +546,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (method, path, status) (rate(handyjam_http_requests_total{namespace=\"$namespace\", app=\"loudness-analysis\"}[2m]))",
-          "legendFormat": "{{method}} {{path}} {{status}}"
+          "expr": "sum by (method, path, status, pod) (rate(handyjam_http_requests_total{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}[2m]))",
+          "legendFormat": "{{method}} {{path}} {{status}} - {{pod}}"
         }
       ],
       "options": {
@@ -559,18 +581,18 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.50, sum by (le) (rate(handyjam_http_request_duration_seconds_bucket{namespace=\"$namespace\", app=\"loudness-analysis\"}[2m])))",
-          "legendFormat": "p50"
+          "expr": "histogram_quantile(0.50, sum by (le, pod) (rate(handyjam_http_request_duration_seconds_bucket{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}[2m])))",
+          "legendFormat": "p50 - {{pod}}"
         },
         {
           "refId": "B",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(handyjam_http_request_duration_seconds_bucket{namespace=\"$namespace\", app=\"loudness-analysis\"}[2m])))",
-          "legendFormat": "p95"
+          "expr": "histogram_quantile(0.95, sum by (le, pod) (rate(handyjam_http_request_duration_seconds_bucket{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}[2m])))",
+          "legendFormat": "p95 - {{pod}}"
         },
         {
           "refId": "C",
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(handyjam_http_request_duration_seconds_bucket{namespace=\"$namespace\", app=\"loudness-analysis\"}[2m])))",
-          "legendFormat": "p99"
+          "expr": "histogram_quantile(0.99, sum by (le, pod) (rate(handyjam_http_request_duration_seconds_bucket{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}[2m])))",
+          "legendFormat": "p99 - {{pod}}"
         }
       ],
       "options": {
@@ -617,8 +639,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (app) (rate({namespace=\"$namespace\", app=\"loudness-analysis\"}[1m]))",
-          "legendFormat": "logs/s"
+          "expr": "sum by (pod) (rate({namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}[1m]))",
+          "legendFormat": "{{pod}}"
         }
       ],
       "options": {
@@ -653,8 +675,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (level) (rate({namespace=\"$namespace\", app=\"loudness-analysis\"} | regexp `^\\[[^]]+\\] \\[(?P<level>[A-Z]+) *\\]` | level=~\"ERROR|WARN\"[1m]))",
-          "legendFormat": "{{level}}"
+          "expr": "sum by (level, pod) (rate({namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"} | regexp `\\[(?P<level>(ERROR|WARN|INFO|DEBUG)) *\\]` | level=~\"ERROR|WARN\" [1m]))",
+          "legendFormat": "{{level}} - {{pod}}"
         }
       ],
       "options": {
@@ -721,7 +743,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{namespace=\"$namespace\", app=\"loudness-analysis\"} | regexp `^\\[[^]]+\\] \\[(?P<level>[A-Z]+) *\\] (?P<message>.*)` | level=\"ERROR\" | line_format \"{{.message}}\""
+          "expr": "{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"} | regexp `\\[(?P<level>(ERROR|WARN|INFO|DEBUG)) *\\] \\[(?P<logger>[^]]+)\\] (?P<message>.*)` | level=\"ERROR\" | line_format \"{{.message}} ({{pod}})\""
         }
       ],
       "options": {
@@ -751,7 +773,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{namespace=\"$namespace\", app=\"loudness-analysis\"}"
+          "expr": "{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"}"
         }
       ],
       "options": {
