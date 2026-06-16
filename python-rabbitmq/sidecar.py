@@ -45,7 +45,33 @@ def callback(ch, method, properties, body):
 
         response.raise_for_status()
 
-        print(f"[✓] C++ finished task {song_id} successfully.")
+        # Parse the JSON response from C++
+        result_data = response.json()
+        loudness = result_data.get("input_integrated")
+        error_msg = result_data.get("error")
+
+        print(f"[✓] C++ finished task {song_id} successfully. Loudness: {loudness}")
+
+        # Prepare the response payload
+        response_payload = {
+            "songId": song_id,
+            "loudness": loudness
+        }
+        if error_msg:
+            response_payload["error"] = error_msg
+
+        # Publish the result to the response queue
+        ch.basic_publish(
+            exchange='',
+            routing_key='handyjam.loudness.results',
+            body=json.dumps(response_payload),
+            properties=pika.BasicProperties(
+                delivery_mode=2,  # make message durable
+                content_type='application/json'
+            )
+        )
+        print(f"[✓] Published result for task {song_id} to handyjam.loudness.results")
+
         ch.basic_ack(delivery_tag=method.delivery_tag)
 
     except json.JSONDecodeError:
@@ -55,6 +81,19 @@ def callback(ch, method, properties, body):
     except requests.exceptions.RequestException as e:
         print(f"[X] C++ Endpoint failed/timed out for {song_id}: {e}", file=sys.stderr)
         ch.basic_nack(delivery_tag=method.delivery_tag, requeue=True)
+
+def safe_declare_queue(connection, channel, queue_name):
+    try:
+        # Check if queue exists passively
+        channel.queue_declare(queue=queue_name, passive=True)
+        print(f" [*] Queue '{queue_name}' already exists.")
+        return channel
+    except (pika.exceptions.AMQPChannelError, pika.exceptions.ChannelClosedByBroker):
+        # Channel is closed due to 404, open a new channel and declare actively
+        new_channel = connection.channel()
+        new_channel.queue_declare(queue=queue_name, durable=True)
+        print(f" [+] Queue '{queue_name}' did not exist. Created it.")
+        return new_channel
 
 def main():
     # Setup credentials and connection parameters
@@ -90,6 +129,10 @@ def main():
 
     # Now that connection is guaranteed, set up the channel
     channel = connection.channel()
+
+    # Declare queues only if they do not exist
+    channel = safe_declare_queue(connection, channel, 'handyjam.loudness.tasks')
+    channel = safe_declare_queue(connection, channel, 'handyjam.loudness.results')
 
     # THE MAGIC FIX: Tell RabbitMQ to only give this worker 1 unacknowledged message at a time.
     channel.basic_qos(prefetch_count=1)
