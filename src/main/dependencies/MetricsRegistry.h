@@ -54,6 +54,21 @@ public:
         return instance;
     }
 
+    void reset() {
+        std::lock_guard<std::mutex> lock(mtx);
+        startTime = std::chrono::steady_clock::now();
+        httpRequests.clear();
+        httpDurationBuckets.clear();
+        httpDurationSum.clear();
+        httpDurationCount.clear();
+        logCounts.clear();
+        logCounts["DEBUG"] = 0;
+        logCounts["INFO"] = 0;
+        logCounts["WARN"] = 0;
+        logCounts["ERROR"] = 0;
+        songAnalysis.clear();
+    }
+
     void recordHttpRequest(const std::string& method, const std::string& path, const std::string& status, double duration) {
         std::lock_guard<std::mutex> lock(mtx);
         
