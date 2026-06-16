@@ -675,7 +675,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (level, pod) (rate({namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"} | regexp `\\[(?P<level>(ERROR|WARN|INFO|DEBUG)) *\\]` | level=~\"ERROR|WARN\" [1m]))",
+          "expr": "label_replace(sum by (log_level, pod) (rate({namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"} | regexp `\\[(?P<log_level>(ERROR|WARN|INFO|DEBUG)) *\\]` | log_level=~\"ERROR|WARN\" [1m])), \"level\", \"$1\", \"log_level\", \"(.*)\")",
           "legendFormat": "{{level}} - {{pod}}"
         }
       ],
@@ -743,7 +743,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"} | regexp `\\[(?P<level>(ERROR|WARN|INFO|DEBUG)) *\\] \\[(?P<logger>[^]]+)\\] (?P<message>.*)` | level=\"ERROR\" | line_format \"{{.message}} ({{pod}})\""
+          "expr": "{namespace=\"$namespace\", app=\"loudness-analysis\", pod=~\"$pod\"} | regexp `\\[(?P<log_level>(ERROR|WARN|INFO|DEBUG)) *\\] \\[(?P<logger>[^]]+)\\] (?P<message>.*)` | log_level=\"ERROR\" | line_format \"{{.message}} ({{.pod}})\""
         }
       ],
       "options": {
