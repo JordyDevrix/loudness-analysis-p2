@@ -7,10 +7,6 @@ namespace: handyjam-dev
 resources:
   - ../k3s/
 
-images:
-  - name: loudness-analysis
-    newName: registry.inf-hsleiden.nl/org/st/inf/software-engineering-2/25-26-bpset/groep-02/loudness-analysis
-
 patches:
   - target:
       kind: ConfigMap
