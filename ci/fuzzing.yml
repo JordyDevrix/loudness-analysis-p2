@@ -31,4 +31,4 @@ apifuzzer_fuzz:
   needs:
     - build
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
