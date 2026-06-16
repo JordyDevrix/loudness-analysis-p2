@@ -2,7 +2,7 @@ stages:
   - test
   - release
   - build
-  - fuzzing
+  - fuzz
   - deploy
 
 include:

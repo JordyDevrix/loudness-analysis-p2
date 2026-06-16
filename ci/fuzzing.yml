@@ -1,8 +1,8 @@
 include:
   - template: API-Fuzzing.gitlab-ci.yml
 
-fuzzing:
-  stage: fuzzing
+apifuzzer_fuzz:
+  stage: fuzz
   services:
     - name: rabbitmq:3.13-alpine
       alias: rabbitmq
