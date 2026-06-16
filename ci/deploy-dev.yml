@@ -1,4 +1,4 @@
-deploy:
+deploy:dev:
   stage: deploy-dev
   image: alpine/k8s:1.30.12
   variables:
