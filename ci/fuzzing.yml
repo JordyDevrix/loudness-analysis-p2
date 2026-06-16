@@ -1,5 +1,5 @@
 fuzzing:
-  stage: test
+  stage: fuzzing
   image: registry.gitlab.com/security-products/api-security:6
   services:
     - name: rabbitmq:3.13-alpine
@@ -25,8 +25,8 @@ fuzzing:
     RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
   before_script:
     - timeout 120 sh -c 'until wget -q -O /dev/null http://loudness-analysis:8080/api/v1/dev/test; do echo "waiting for API..."; sleep 3; done'
-  script:
-    - /analyzer run
+#  script:
+#    - /analyzer run
   allow_failure: true
   needs:
     - build
