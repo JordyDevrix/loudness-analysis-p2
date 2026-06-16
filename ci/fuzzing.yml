@@ -1,3 +1,6 @@
+include:
+  - template: API-Fuzzing.gitlab-ci.yml
+
 fuzzing:
   stage: fuzzing
   services:
