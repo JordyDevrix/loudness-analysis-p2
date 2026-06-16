@@ -1,0 +1,99 @@
+openapi: 3.0.3
+info:
+  title: Loudness Analysis Service
+  version: 1.0.0
+  description: API for analyzing audio file loudness, BPM, and mood.
+servers:
+  - url: http://loudness-analysis:8080/api
+    description: Fuzzing service URL
+  - url: http://localhost:8080/api
+    description: Local development URL
+paths:
+  /v1/dev/test:
+    get:
+      summary: Test endpoint
+      description: Returns a simple test message to check service status.
+      responses:
+        '200':
+          description: Test successful
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Test endpoint is working!"
+  /v1/dev/test/{index}:
+    get:
+      summary: Test endpoint with index
+      description: Logs and processes a test request with a specified index.
+      parameters:
+        - name: index
+          in: path
+          required: true
+          description: The index parameter to test.
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Successfully processed test index
+  /v1/analysis/file/loudness:
+    post:
+      summary: Analyze audio integrated loudness
+      description: Triggers an audio loudness analysis via FFmpeg's ebur128 filter for the specified filepath.
+      parameters:
+        - name: filepath
+          in: query
+          required: true
+          description: Absolute path to the audio file.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Loudness analysis result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  input_integrated:
+                    type: number
+                    format: double
+                    description: Integrated loudness value in LUFS.
+                  error:
+                    type: string
+                    description: Error message if the analysis failed.
+  /v1/analysis/file/bpm:
+    post:
+      summary: Analyze audio BPM
+      description: Triggers a BPM analysis for the specified filepath.
+      parameters:
+        - name: filepath
+          in: query
+          required: true
+          description: Absolute path to the audio file.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: BPM analysis result
+          content:
+            application/json:
+              schema:
+                type: object
+  /v1/analysis/file/mood:
+    post:
+      summary: Analyze audio mood
+      description: Triggers a mood analysis for the specified filepath.
+      parameters:
+        - name: filepath
+          in: query
+          required: true
+          description: Absolute path to the audio file.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Mood analysis result
+          content:
+            application/json:
+              schema:
+                type: object

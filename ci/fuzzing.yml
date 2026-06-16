@@ -1,0 +1,34 @@
+include:
+  - template: API-Fuzzing.gitlab-ci.yml
+
+apifuzzer_fuzz:
+  stage: fuzz
+  services:
+    - name: rabbitmq:3.13-alpine
+      alias: rabbitmq
+    - name: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+      alias: loudness-analysis
+      entrypoint: ["sh", "-c"]
+      command:
+        - |
+          until uv run python3 -c 'import socket; s = socket.socket(); s.connect(("rabbitmq", 5672))' 2>/dev/null; do
+            echo "Waiting for RabbitMQ..."
+            sleep 1
+          done
+          echo "RabbitMQ is up. Creating queue: handyjam.loudness.tasks..."
+          uv run --with pika python3 -c 'import pika, os; conn = pika.BlockingConnection(pika.ConnectionParameters(host=os.getenv("RABBIT_HOST", "rabbitmq"))); ch = conn.channel(); ch.queue_declare(queue="handyjam.loudness.tasks", durable=True); conn.close()'
+          echo "Queue created successfully. Starting loudness-analysis and sidecar..."
+          exec ./start.sh
+  variables:
+    FF_NETWORK_PER_BUILD: "true"
+    FUZZAPI_TARGET_URL: http://loudness-analysis:8080
+    FUZZAPI_OPENAPI: api/openapi.yaml
+    FUZZAPI_PROFILE: Medium-20
+    RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+  before_script:
+    - timeout 120 sh -c 'until wget -q -O /dev/null http://loudness-analysis:8080/api/v1/dev/test; do echo "waiting for API..."; sleep 3; done'
+  allow_failure: true
+  needs:
+    - build:test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'

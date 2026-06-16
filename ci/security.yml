@@ -1,5 +1,5 @@
 trivy_fs_scan:
-  stage: security
+  stage: test
   image:
     name: aquasec/trivy:latest
     entrypoint: [""]
