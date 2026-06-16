@@ -24,7 +24,7 @@ RUN python3 -m venv /opt/venv \
     && ln -s /opt/venv/bin/cmake /usr/local/bin/cmake
 
 WORKDIR /opt/vcpkg
-RUN git clone https://github.com/microsoft/vcpkg.git . \
+RUN git clone --depth 1 https://github.com/microsoft/vcpkg.git . \
     && ./bootstrap-vcpkg.sh
 
 ENV VCPKG_ROOT="/opt/vcpkg"
@@ -35,9 +35,14 @@ RUN echo $PATH
 
 WORKDIR /app
 
-COPY . .
+# Copy dependency manifest first to cache package builds
+COPY vcpkg.json /app/
 
+# Install dependencies (will be cached unless vcpkg.json changes)
 RUN vcpkg install
+
+# Copy the rest of the source code
+COPY . .
 
 RUN cmake --preset release
 

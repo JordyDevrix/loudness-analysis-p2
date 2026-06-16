@@ -1,2 +1,13 @@
-vcpkg_installed
+vcpkg_installed/
 build
+.idea
+assets
+music
+k3s
+k3s-dev
+.gitlab
+.gitlab-ci.yml
+.releaserc.json
+Dockerfile*
+docker-compose.yml
+Testing/
