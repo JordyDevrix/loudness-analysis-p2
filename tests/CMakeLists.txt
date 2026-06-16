@@ -14,6 +14,7 @@ target_link_libraries(loudness-analysis-tests PRIVATE
         httplib::httplib
         nlohmann_json::nlohmann_json
         tomlplusplus::tomlplusplus
+        CURL::libcurl
 )
 
 add_test(NAME loudness-analysis-tests COMMAND loudness-analysis-tests)
