@@ -29,6 +29,6 @@ apifuzzer_fuzz:
     - timeout 120 sh -c 'until wget -q -O /dev/null http://loudness-analysis:8080/api/v1/dev/test; do echo "waiting for API..."; sleep 3; done'
   allow_failure: true
   needs:
-    - build
+    - build:test
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
