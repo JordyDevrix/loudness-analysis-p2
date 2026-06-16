@@ -7,6 +7,30 @@
   "refresh": "30s",
   "time": { "from": "now-1h", "to": "now" },
   "timepicker": {},
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "datasource": { "type": "prometheus" },
+        "definition": "label_values(namespace)",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Namespace",
+        "multi": false,
+        "name": "namespace",
+        "options": [],
+        "query": {
+          "query": "label_values(namespace)",
+          "refId": "StandardVariableQuery"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
   "panels": [
 
     { "id": 100, "type": "row", "title": "Runtime", "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 }, "collapsed": false },
@@ -16,7 +40,7 @@
       "description": "Time since the Loudness Analysis Service started.",
       "datasource": { "type": "prometheus" },
       "gridPos": { "x": 0, "y": 1, "w": 6, "h": 4 },
-      "targets": [{ "refId": "A", "expr": "handyjam_loudness_uptime_seconds{app=\"loudness-analysis\"}", "legendFormat": "uptime" }],
+      "targets": [{ "refId": "A", "expr": "handyjam_loudness_uptime_seconds{namespace=\"$namespace\", app=\"loudness-analysis\"}", "legendFormat": "uptime" }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none", "textMode": "value_and_name" },
       "fieldConfig": { "defaults": { "unit": "s", "color": { "mode": "fixed", "fixedColor": "blue" } } }
     },
@@ -26,7 +50,7 @@
       "description": "Resident memory used by the Loudness Analysis Service.",
       "datasource": { "type": "prometheus" },
       "gridPos": { "x": 6, "y": 1, "w": 6, "h": 4 },
-      "targets": [{ "refId": "A", "expr": "process_resident_memory_bytes{app=\"loudness-analysis\"}", "legendFormat": "memory" }],
+      "targets": [{ "refId": "A", "expr": "process_resident_memory_bytes{namespace=\"$namespace\", app=\"loudness-analysis\"}", "legendFormat": "memory" }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area", "textMode": "value_and_name" },
       "fieldConfig": { "defaults": { "unit": "bytes", "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [
         { "color": "green", "value": null }, { "color": "orange", "value": 150000000 }, { "color": "red", "value": 230000000 }
@@ -38,7 +62,7 @@
       "description": "CPU usage percentage of the Loudness Analysis Service.",
       "datasource": { "type": "prometheus" },
       "gridPos": { "x": 12, "y": 1, "w": 6, "h": 4 },
-      "targets": [{ "refId": "A", "expr": "rate(process_cpu_seconds_total{app=\"loudness-analysis\"}[1m]) * 100", "legendFormat": "cpu %" }],
+      "targets": [{ "refId": "A", "expr": "rate(process_cpu_seconds_total{namespace=\"$namespace\", app=\"loudness-analysis\"}[1m]) * 100", "legendFormat": "cpu %" }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area", "textMode": "value_and_name" },
       "fieldConfig": { "defaults": { "unit": "percent", "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [
         { "color": "green", "value": null }, { "color": "orange", "value": 50 }, { "color": "red", "value": 80 }
@@ -50,7 +74,7 @@
       "description": "Cumulative count of successfully analyzed songs.",
       "datasource": { "type": "prometheus" },
       "gridPos": { "x": 18, "y": 1, "w": 6, "h": 4 },
-      "targets": [{ "refId": "A", "expr": "sum(handyjam_loudness_songs_analyzed_total{app=\"loudness-analysis\"})", "legendFormat": "analyzed" }],
+      "targets": [{ "refId": "A", "expr": "sum(handyjam_loudness_songs_analyzed_total{namespace=\"$namespace\", app=\"loudness-analysis\"})", "legendFormat": "analyzed" }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area", "textMode": "value_and_name" },
       "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "purple" } } }
     },
@@ -62,7 +86,7 @@
       "description": "Percentage of successfully analyzed songs vs failed songs.",
       "datasource": { "type": "prometheus" },
       "gridPos": { "x": 0, "y": 6, "w": 6, "h": 4 },
-      "targets": [{ "refId": "A", "expr": "(sum(handyjam_loudness_songs_analyzed_total{app=\"loudness-analysis\"}) / (sum(handyjam_loudness_songs_analyzed_total{app=\"loudness-analysis\"}) + sum(handyjam_loudness_songs_failed_total{app=\"loudness-analysis\"})) * 100) or vector(100)", "legendFormat": "success %" }],
+      "targets": [{ "refId": "A", "expr": "(sum(handyjam_loudness_songs_analyzed_total{namespace=\"$namespace\", app=\"loudness-analysis\"}) / (sum(handyjam_loudness_songs_analyzed_total{namespace=\"$namespace\", app=\"loudness-analysis\"}) + sum(handyjam_loudness_songs_failed_total{namespace=\"$namespace\", app=\"loudness-analysis\"})) * 100) or vector(100)", "legendFormat": "success %" }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "none", "textMode": "value_and_name" },
       "fieldConfig": { "defaults": { "unit": "percent", "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [
         { "color": "red", "value": null }, { "color": "orange", "value": 90 }, { "color": "green", "value": 98 }
@@ -74,7 +98,7 @@
       "description": "Cumulative count of failed analyses.",
       "datasource": { "type": "prometheus" },
       "gridPos": { "x": 6, "y": 6, "w": 6, "h": 4 },
-      "targets": [{ "refId": "A", "expr": "sum(handyjam_loudness_songs_failed_total{app=\"loudness-analysis\"})", "legendFormat": "failed" }],
+      "targets": [{ "refId": "A", "expr": "sum(handyjam_loudness_songs_failed_total{namespace=\"$namespace\", app=\"loudness-analysis\"})", "legendFormat": "failed" }],
       "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "background", "graphMode": "area", "textMode": "value_and_name" },
       "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [
         { "color": "green", "value": null }, { "color": "red", "value": 1 }
@@ -86,8 +110,8 @@
       "datasource": { "type": "prometheus" },
       "gridPos": { "x": 12, "y": 6, "w": 12, "h": 4 },
       "targets": [
-        { "refId": "A", "expr": "sum by (type) (rate(handyjam_loudness_songs_analyzed_total{app=\"loudness-analysis\"}[2m]))", "legendFormat": "Success {{type}}" },
-        { "refId": "B", "expr": "sum by (type) (rate(handyjam_loudness_songs_failed_total{app=\"loudness-analysis\"}[2m]))", "legendFormat": "Failed {{type}}" }
+        { "refId": "A", "expr": "sum by (type) (rate(handyjam_loudness_songs_analyzed_total{namespace=\"$namespace\", app=\"loudness-analysis\"}[2m]))", "legendFormat": "Success {{type}}" },
+        { "refId": "B", "expr": "sum by (type) (rate(handyjam_loudness_songs_failed_total{namespace=\"$namespace\", app=\"loudness-analysis\"}[2m]))", "legendFormat": "Failed {{type}}" }
       ],
       "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
       "fieldConfig": { "defaults": { "unit": "ops" } }
@@ -100,7 +124,7 @@
       "datasource": { "type": "prometheus" },
       "gridPos": { "x": 0, "y": 11, "w": 12, "h": 8 },
       "targets": [
-        { "refId": "A", "expr": "sum by (method, path, status) (rate(handyjam_http_requests_total{app=\"loudness-analysis\"}[2m]))", "legendFormat": "{{method}} {{path}} {{status}}" }
+        { "refId": "A", "expr": "sum by (method, path, status) (rate(handyjam_http_requests_total{namespace=\"$namespace\", app=\"loudness-analysis\"}[2m]))", "legendFormat": "{{method}} {{path}} {{status}}" }
       ],
       "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
       "fieldConfig": { "defaults": { "unit": "reqps" } }
@@ -111,9 +135,9 @@
       "datasource": { "type": "prometheus" },
       "gridPos": { "x": 12, "y": 11, "w": 12, "h": 8 },
       "targets": [
-        { "refId": "A", "expr": "histogram_quantile(0.50, sum by (le) (rate(handyjam_http_request_duration_seconds_bucket{app=\"loudness-analysis\"}[2m])))", "legendFormat": "p50" },
-        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(handyjam_http_request_duration_seconds_bucket{app=\"loudness-analysis\"}[2m])))", "legendFormat": "p95" },
-        { "refId": "C", "expr": "histogram_quantile(0.99, sum by (le) (rate(handyjam_http_request_duration_seconds_bucket{app=\"loudness-analysis\"}[2m])))", "legendFormat": "p99" }
+        { "refId": "A", "expr": "histogram_quantile(0.50, sum by (le) (rate(handyjam_http_request_duration_seconds_bucket{namespace=\"$namespace\", app=\"loudness-analysis\"}[2m])))", "legendFormat": "p50" },
+        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (le) (rate(handyjam_http_request_duration_seconds_bucket{namespace=\"$namespace\", app=\"loudness-analysis\"}[2m])))", "legendFormat": "p95" },
+        { "refId": "C", "expr": "histogram_quantile(0.99, sum by (le) (rate(handyjam_http_request_duration_seconds_bucket{namespace=\"$namespace\", app=\"loudness-analysis\"}[2m])))", "legendFormat": "p99" }
       ],
       "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
       "fieldConfig": { "defaults": { "unit": "s" } }
@@ -125,7 +149,7 @@
       "id": 10, "type": "timeseries", "title": "Log rate",
       "datasource": { "type": "loki" },
       "gridPos": { "x": 0, "y": 20, "w": 12, "h": 6 },
-      "targets": [{ "refId": "A", "expr": "sum by (app) (rate({namespace=\"handyjam\", app=\"loudness-analysis\"}[1m]))", "legendFormat": "logs/s" }],
+      "targets": [{ "refId": "A", "expr": "sum by (app) (rate({namespace=\"$namespace\", app=\"loudness-analysis\"}[1m]))", "legendFormat": "logs/s" }],
       "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
       "fieldConfig": { "defaults": { "unit": "short" } }
     },
@@ -135,7 +159,7 @@
       "datasource": { "type": "loki" },
       "gridPos": { "x": 12, "y": 20, "w": 12, "h": 6 },
       "targets": [
-        { "refId": "A", "expr": "sum by (level) (rate({namespace=\"handyjam\", app=\"loudness-analysis\"} | regexp `^\\[[^\\]]+\\] \\[(?P<level>[A-Z]+) *\\]` | level=~\"ERROR|WARN\"[1m]))", "legendFormat": "{{level}}" }
+        { "refId": "A", "expr": "sum by (level) (rate({namespace=\"$namespace\", app=\"loudness-analysis\"} | regexp `^\\[[^\\]]+\\] \\[(?P<level>[A-Z]+) *\\]` | level=~\"ERROR|WARN\"[1m]))", "legendFormat": "{{level}}" }
       ],
       "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "multi" } },
       "fieldConfig": { "defaults": { "unit": "short", "overrides": [
@@ -148,7 +172,7 @@
       "id": 12, "type": "logs", "title": "Recent errors",
       "datasource": { "type": "loki" },
       "gridPos": { "x": 0, "y": 26, "w": 24, "h": 8 },
-      "targets": [{ "refId": "A", "expr": "{namespace=\"handyjam\", app=\"loudness-analysis\"} | regexp `^\\[[^\\]]+\\] \\[(?P<level>[A-Z]+) *\\] (?P<message>.*)` | level=\"ERROR\" | line_format \"{{.message}}\"" }],
+      "targets": [{ "refId": "A", "expr": "{namespace=\"$namespace\", app=\"loudness-analysis\"} | regexp `^\\[[^\\]]+\\] \\[(?P<level>[A-Z]+) *\\] (?P<message>.*)` | level=\"ERROR\" | line_format \"{{.message}}\"" }],
       "options": { "showTime": true, "showLabels": false, "showCommonLabels": false, "wrapLogMessage": true, "prettifyLogMessage": true, "enableLogDetails": true, "sortOrder": "Descending" }
     },
 
@@ -156,7 +180,7 @@
       "id": 13, "type": "logs", "title": "Live log stream",
       "datasource": { "type": "loki" },
       "gridPos": { "x": 0, "y": 34, "w": 24, "h": 8 },
-      "targets": [{ "refId": "A", "expr": "{namespace=\"handyjam\", app=\"loudness-analysis\"}" }],
+      "targets": [{ "refId": "A", "expr": "{namespace=\"$namespace\", app=\"loudness-analysis\"}" }],
       "options": { "showTime": true, "showLabels": false, "showCommonLabels": false, "wrapLogMessage": true, "prettifyLogMessage": true, "enableLogDetails": true, "sortOrder": "Descending" }
     }
 
