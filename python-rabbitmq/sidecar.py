@@ -11,12 +11,10 @@ import pika
 import requests
 import json
 import time
+from urllib.parse import urlparse
 
 # Read configuration from environment variables with fallbacks
-RABBIT_HOST = os.getenv('RABBIT_HOST', 'rabbitmq')
-RABBIT_PORT = int(os.getenv('RABBIT_PORT', 5672))
-RABBIT_USER = os.getenv('RABBIT_USER', 'guest')
-RABBIT_PASS = os.getenv('RABBIT_PASS', 'guest')
+RABBITMQ_URL = os.getenv('RABBITMQ_URL', 'amqp://guest:guest@rabbitmq:5672/')
 CPP_ENDPOINT = os.getenv('CPP_ENDPOINT', 'http://localhost:8080/api/v1/analysis/file')
 
 def callback(ch, method, properties, body):
@@ -96,13 +94,11 @@ def safe_declare_queue(connection, channel, queue_name):
         return new_channel
 
 def main():
-    # Setup credentials and connection parameters
-    credentials = pika.PlainCredentials(RABBIT_USER, RABBIT_PASS)
-    parameters = pika.ConnectionParameters(
-        host=RABBIT_HOST,
-        port=RABBIT_PORT,
-        credentials=credentials
-    )
+    # Setup connection parameters from URL
+    parameters = pika.URLParameters(RABBITMQ_URL)
+
+    parsed_url = urlparse(RABBITMQ_URL)
+    rabbitmq_display_name = f"{parsed_url.hostname}:{parsed_url.port or 5672}" if parsed_url.hostname else "configured URL"
 
     connection = None
     retry_count = 0
@@ -112,7 +108,7 @@ def main():
     # Retry loop to wait for RabbitMQ startup sequence to finish
     while retry_count < max_retries:
         try:
-            print(f" [*] Connecting to RabbitMQ at {RABBIT_HOST}:{RABBIT_PORT} (Attempt {retry_count + 1}/{max_retries})...")
+            print(f" [*] Connecting to RabbitMQ at {rabbitmq_display_name} (Attempt {retry_count + 1}/{max_retries})...")
             connection = pika.BlockingConnection(parameters)
             print(" [+] Successfully connected to RabbitMQ!")
             break
