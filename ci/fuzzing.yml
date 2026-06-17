@@ -16,7 +16,7 @@ apifuzzer_fuzz:
             sleep 1
           done
           echo "RabbitMQ is up. Creating queue: handyjam.loudness.tasks..."
-          uv run --with pika python3 -c 'import pika, os; conn = pika.BlockingConnection(pika.ConnectionParameters(host=os.getenv("RABBIT_HOST", "rabbitmq"))); ch = conn.channel(); ch.queue_declare(queue="handyjam.loudness.tasks", durable=True); conn.close()'
+          uv run --with pika python3 -c 'import pika, os; conn = pika.BlockingConnection(pika.URLParameters(os.getenv("RABBITMQ_URL", "amqp://guest:guest@rabbitmq:5672/"))); ch = conn.channel(); ch.queue_declare(queue="handyjam.loudness.tasks", durable=True); conn.close()'
           echo "Queue created successfully. Starting loudness-analysis and sidecar..."
           exec ./start.sh
   variables:
