@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 # Read configuration from environment variables with fallbacks
 RABBITMQ_URL = os.getenv('RABBITMQ_URL', 'amqp://guest:guest@rabbitmq:5672/')
 CPP_ENDPOINT = os.getenv('CPP_ENDPOINT', 'http://localhost:8080/api/v1/analysis/file')
+LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO').upper()
 
 def callback(ch, method, properties, body):
     try:
@@ -99,6 +100,8 @@ def main():
 
     parsed_url = urlparse(RABBITMQ_URL)
     rabbitmq_display_name = f"{parsed_url.hostname}:{parsed_url.port or 5672}" if parsed_url.hostname else "configured URL"
+
+    print(f"RabbitMQ url set to {rabbitmq_display_name}")
 
     connection = None
     retry_count = 0
