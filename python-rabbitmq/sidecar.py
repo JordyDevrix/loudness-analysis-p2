@@ -62,7 +62,7 @@ def callback(ch, method, properties, body):
         # Prepare the response payload
         response_payload = {
             "songId": song_id,
-            "loudness": loudness
+            "lufs": loudness
         }
         if error_msg:
             response_payload["error"] = error_msg
@@ -83,11 +83,9 @@ def callback(ch, method, properties, body):
 
     except json.JSONDecodeError:
         print(f"[Error] RabbitMQ message was not valid JSON: {body}", file=sys.stderr)
-        ch.basic_ack(delivery_tag=method.delivery_tag)
 
     except requests.exceptions.RequestException as e:
         print(f"[X] C++ Endpoint failed/timed out for {song_id}: {e}", file=sys.stderr)
-        ch.basic_nack(delivery_tag=method.delivery_tag, requeue=True)
 
 def safe_declare_queue(connection, channel, queue_name):
     try:
