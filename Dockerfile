@@ -74,7 +74,8 @@ echo "Waiting 2 seconds for C++ server to boot..."\n\
 sleep 2\n\
 \n\
 echo "Starting Python RabbitMQ Sidecar..."\n\
-uv run sidecar.py\n\
+RABBIT_URL="${RABBITMQ_URL:-$INDEXING_RABBITMQ_URL}"\n\
+uv run sidecar.py "$RABBIT_URL" "$CPP_ENDPOINT" "$LOG_LEVEL"\n\
 ' > start.sh && chmod +x start.sh
 
 ENV API_SECRET_KEY=your_secret_key_here
