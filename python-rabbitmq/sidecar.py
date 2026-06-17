@@ -62,7 +62,7 @@ def callback(ch, method, properties, body):
         # Prepare the response payload
         response_payload = {
             "songId": song_id,
-            "loudness": loudness
+            "lufs": loudness
         }
         if error_msg:
             response_payload["error"] = error_msg
