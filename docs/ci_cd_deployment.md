@@ -108,6 +108,38 @@ kubectl create secret generic rabbitmq \
   -n <namespace>
 ```
 
+#### Image Pull Secret (hsleiden-loudness-analysis)
+
+Om ervoor te zorgen dat de Kubernetes-pods op de k3s cluster de Docker images uit de private GitLab Container Registry kunnen pullen, is een registry-inloggeheim vereist in Kubernetes. In de deploymentconfiguratie ([deployment.yaml](../k3s/deployment.yaml)) is dit geheim gedefinieerd onder `imagePullSecrets`:
+
+```yaml
+      imagePullSecrets:
+        - name: hsleiden-loudness-analysis
+```
+
+Dit geheim moet handmatig in de k3s-cluster (via Rancher of direct via `kubectl`) worden aangemaakt in de doelnamespaces (`handyjam` en `handyjam-dev`).
+
+##### Stappen om het token en het geheim aan te maken:
+
+1. **Deploy Token aanmaken in GitLab**:
+   - Ga in de GitLab-omgeving naar het project.
+   - Navigeer in het linkermenu naar **Settings -> Repository**.
+   - Vouw de sectie **Deploy tokens** uit en klik op **Add deploy token**.
+   - Vul een naam in (bijvoorbeeld `k3s-registry-pull`).
+   - Selecteer de scope `read_registry` (dit geeft leesrechten op de Container Registry).
+   - Klik op **Create deploy token** en kopieer de gegenereerde gebruikersnaam en het token-wachtwoord.
+
+2. **Secret aanmaken in Kubernetes**:
+   - Voer het volgende commando uit om het Docker-registry secret aan te maken in de gewenste namespace:
+     ```bash
+     kubectl create secret docker-registry hsleiden-loudness-analysis \
+       --docker-server=registry.gitlab.inf-hsleiden.nl \
+       --docker-username="<deploy-token-gebruikersnaam>" \
+       --docker-password="<deploy-token-wachtwoord>" \
+       -n <namespace>
+     ```
+   - *Rancher Alternatief*: U kunt dit secret ook visueel aanmaken in de Rancher UI onder **Storage -> Secrets -> Registry Credentials** in de specifieke namespace. Vul hier `hsleiden-loudness-analysis` in als naam, `registry.gitlab.inf-hsleiden.nl` als adres, en de zojuist gegenereerde inloggegevens.
+
 ### Opslag en Volumes in Kubernetes
 
 De C++ applicatie moet fysieke toegang hebben tot de audiobestanden om ze te kunnen analyseren via FFmpeg. De pod-definitie bevat de volgende volume-mounts:

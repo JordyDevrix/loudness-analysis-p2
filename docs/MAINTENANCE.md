@@ -4,7 +4,7 @@ Welkom bij de beheerdocumentatie voor het Loudness Analysis project. Dit documen
 
 ## Inleiding
 
-De Loudness Analysis service is ontworpen om de geluidssterkte (loudness), BPM (Beats Per Minute) en mood van audiobestanden te analyseren. De core van de applicatie is geschreven in C++23 en maakt gebruik van het SproutBoot framework om een HTTP REST API aan te bieden. Om taken asynchroon te verwerken via een berichtenwachtrij (message queue), is er een Python sidecar-component toegevoegd die luistert naar taken in RabbitMQ en deze doorstuurt naar de C++ REST API.
+De Loudness Analysis service is ontworpen om de geluidssterkte (loudness), BPM (Beats Per Minute) en mood van audiobestanden te analyseren. De core van de applicatie is geschreven in C++23 en maakt gebruik van het SproutBoot framework om een HTTP REST API aan te bieden. Om taken synchroon te verwerken via een berichtenwachtrij (message queue), is er een Python sidecar-component toegevoegd die luistert naar taken in RabbitMQ en deze doorstuurt naar de C++ REST API.
 
 Deze documentatie is opgesplitst in specifieke onderwerpen om de leesbaarheid en het onderhoud te vergemakkelijken.
 

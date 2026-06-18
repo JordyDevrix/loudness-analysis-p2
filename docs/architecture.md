@@ -29,10 +29,12 @@ De C++ applicatie is het rekenkundige hart van de service. Het is gebouwd met he
   - [AnalysisController](../src/main/controllers/AnalysisController.cpp): Exporteert de volgende POST-endpoints:
     - `/api/v1/analysis/file/loudness`: Start loudness-analyse voor een opgegeven bestandspad (parameter `filepath`).
     - `/api/v1/analysis/file/bpm`: Start BPM-analyse (momenteel een stub).
-    - `/api/v1/analysis/file/mood`: Start mood-analyse.
+    - `/api/v1/analysis/file/mood`: Start mood-analyse (momenteel een stub).
   - [MetricsController](../src/main/controllers/MetricsController.cpp): Exporteert de Prometheus metrics endpoints op:
     - `/api/metrics`
     - `/api/actuator/prometheus`
+    - `/metrics`
+    - `/actuator/prometheus`
 
 - **Facades en Services**:
   - [AnalysisFacade](../src/main/facades/AnalysisFacade.h) coördineert de analyseaanroepen en registreert successen of mislukkingen in de metrics.
@@ -94,3 +96,20 @@ De applicatie verzamelt en publiceert Prometheus-metrics via een in-memory `Metr
   - Totaal HTTP-verzoeken (`handyjam_http_requests_total`).
   - Verwerkingstijd van HTTP-verzoeken (`handyjam_http_request_duration_seconds`).
 - **Dashboard**: In de repository bevindt zich een vooraf geconfigureerd Grafana dashboard bestand op `observability/grafana/dashboards/loudness-analysis-overview.json`. Dit dashboard kan direct geïmporteerd worden in een Grafana instantie om de status en prestaties van de service live te volgen.
+
+---
+
+## Deployment & Kubernetes Integratie
+
+De applicatie wordt gedeployed op een K3s Kubernetes-cluster beheerd via Rancher. De Docker-images voor de service worden automatisch gebouwd door de GitLab CI/CD-pipeline en gepusht naar de private GitLab Container Registry (`registry.gitlab.inf-hsleiden.nl`).
+
+### GitLab Registry Pull Secret (Rancher / K3s)
+
+Omdat de GitLab Container Registry privaat is, moet het K3s-cluster geautoriseerd zijn om de images te kunnen pullen. Hiervoor is een Kubernetes Secret van het type `docker-registry` nodig genaamd `hsleiden-loudness-analysis` in de doelnamespaces (`handyjam` en `handyjam-dev`).
+
+Om dit te configureren:
+1. **GitLab Deploy Token**: Maak een Deploy Token aan in GitLab (**Settings -> Repository -> Deploy tokens**) met de scope `read_registry`.
+2. **Rancher / K3s Secret**: Voeg een registry secret genaamd `hsleiden-loudness-analysis` toe in de Kubernetes namespace van het cluster met het GitLab-serveradres (`registry.gitlab.inf-hsleiden.nl`), de gebruikersnaam en het token/wachtwoord van het Deploy Token.
+
+Voor meer informatie over de CI/CD pipelines en de gedetailleerde Kubernetes configuratie, zie de [CI/CD & Deployment handleiding](ci_cd_deployment.md).
+
