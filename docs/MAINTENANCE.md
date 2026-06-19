@@ -29,6 +29,13 @@ Gebruik de onderstaande links om naar de verschillende onderdelen van de beheerd
   - Beheer van GitLab Access Tokens
   - Kubernetes-deployment en Kustomize-configuratie
   - Opslag en volumes in Kubernetes
+- [Tech Stack](./tech_stack.md)
+  - Overzicht van programmeertalen en runtimes
+  - C++ bibliotheken en frameworks
+  - Python sidecar-afhankelijkheden
+  - Build-, test- en infrastructurele componenten
+  - CI/CD- en DevOps-gerelateerde tools en versies
+
 
 ## Belangrijke Projectbestanden
 
