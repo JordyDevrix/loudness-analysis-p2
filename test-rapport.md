@@ -26,25 +26,77 @@ Dit testrapport beschrijft de testsuite en de resultaten van de unit tests die z
 
 ## 3. Beschrijving van de Testgevallen
 
-In [BasicTests.cpp](file:///Users/jordy/Documents/Repositories/loudness-analysis/tests/BasicTests.cpp) zijn momenteel de volgende 6 `TEST_CASE`s gedefinieerd:
+In [BasicTests.cpp](file:///Users/jordy/Documents/Repositories/loudness-analysis/tests/BasicTests.cpp) zijn 6 testgevallen gedefinieerd die de verschillende lagen en logica van de loudness-analysis service valideren. Hieronder volgt een gedetailleerde toelichting per testgeval.
 
 ### A. Logger level parsing and serialization (`[logger]`)
-* **Doel**: Controleren of [Logger::fromString](file:///Users/jordy/Documents/Repositories/loudness-analysis/src/main/dependencies/spring.h#L87-L97) invoerstrings van verschillende schrijfwijzen (hoofdletters, kleine letters, afkortingen) correct converteert en correct fallbackt op `LogLevel::INFO`. Tevens wordt gecontroleerd of `Logger::toString` correct functioneert.
+* **Component & Bestanden**: [Logger::fromString](file:///Users/jordy/Documents/Repositories/loudness-analysis/src/main/dependencies/spring.h#L87-L97) en `Logger::toString` in [spring.h](file:///Users/jordy/Documents/Repositories/loudness-analysis/src/main/dependencies/spring.h).
+* **Testscenario's & Invoer**:
+  - Validatie van reguliere logniveaus in kleine letters en hoofdletters: `"debug"`, `"DEBUG"`, `"info"`, `"INFO"`.
+  - Validatie van alternatieve schrijfwijzen en afkortingen: `"warning"`, `"warn"`, `"WARNING"`, `"WARN"`, `"error"`, `"err"`, `"ERROR"`, `"ERR"`.
+  - Validatie van ongeldige invoer: `"invalid-level"`.
+  - Valideren van de stringificatie van alle `LogLevel` enums terug naar stringformaat.
+* **Asserties & Verificatie**:
+  - `REQUIRE` dat string parsing resulteert in het juiste `LogLevel` type.
+  - `REQUIRE` fallback naar `LogLevel::INFO` bij `"invalid-level"`.
+  - `REQUIRE` dat `Logger::toString(LogLevel)` exact overeenkomt met de verwachte log-prefixen (`DEBUG`, `INFO`, `WARN`, `ERROR`).
+* **Dekkingsbijdrage**: Garandeert 100% dekkingsgraad van de log-niveau parser in `spring.h`.
 
 ### B. ApplicationContext path building (`[context]`)
-* **Doel**: Valideren dat de methode `buildFullPath` in `ApplicationContext` het servlet context-pad correct samenvoegt en eventuele dubbele slashes in URL's opschoont.
+* **Component & Bestanden**: `ApplicationContext::servletContext` en `ApplicationContext::buildFullPath` in [spring.h](file:///Users/jordy/Documents/Repositories/loudness-analysis/src/main/dependencies/spring.h).
+* **Testscenario's & Invoer**:
+  - Test met een ingesteld servlet context path (`"/api"`).
+  - Test met een leeg servlet context path (`""`).
+  - Test met invoerpaden die leidende en/of dubbele slashes bevatten (bijv. `"/v1/analysis"`, `"v1/analysis"`, `"//v1//analysis"`).
+* **Asserties & Verificatie**:
+  - `REQUIRE` dat `/v1/analysis` met servlet context `"/api"` compileert tot `"/api/v1/analysis"`.
+  - `REQUIRE` dat `v1/analysis` (zonder leidende slash) direct wordt geplakt aan het context path (`"/apiv1/analysis"`).
+  - `REQUIRE` dat dubbele slashes (`//`) correct worden samengevoegd tot een enkele `/` (`/api/v1/analysis`).
+  - `REQUIRE` dat bij een lege context het pad ongewijzigd blijft, en dat een leeg invoerpad terugvalt op `"/"` om directory traversal of routingfouten te voorkomen.
+* **Dekkingsbijdrage**: Deelt de basis context-routing functionaliteit van het web framework en voorkomt URL-formattering bugs.
 
 ### C. MoodAnalysisService base64 encoding (`[mood]`)
-* **Doel**: Controleren of de helper-functie `base64_encode` correct data codeert met en zonder padding.
+* **Component & Bestanden**: `MoodAnalysisService::base64_encode` in [moodAnalysisService.h](file:///Users/jordy/Documents/Repositories/loudness-analysis/src/main/services/moodAnalysisService.h).
+* **Testscenario's & Invoer**:
+  - Invoer met lengte 2 bytes (bijv. `{'M', 'a'}`) om te controleren of er exact 1 '=' padding-karakter aan het einde wordt toegevoegd.
+  - Invoer met lengte 3 bytes (bijv. `{'M', 'a', 'n'}`) om te controleren of er geen padding-karakters nodig zijn.
+  - Invoer van een standaard string (`"hello"`) om een complete base64-string conversie te testen.
+* **Asserties & Verificatie**:
+  - `REQUIRE` dat `{'M', 'a'}` codeert naar `"TWE="`.
+  - `REQUIRE` dat `{'M', 'a', 'n'}` codeert naar `"TWFu"`.
+  - `REQUIRE` dat `"hello"` codeert naar `"aGVsbG8="`.
+* **Dekkingsbijdrage**: Dekt de base64-encoderalgoritmes in `moodAnalysisService.h` die gebruikt worden om audio/metadata veilig te coderen.
 
 ### D. MetricsRegistry recording and output (`[metrics]`)
-* **Doel**: Controleren of logging counters, HTTP-verzoek metrics en songanalyse resultaten correct worden geregistreerd in `MetricsRegistry` en correct in Prometheus-formaat worden geëxporteerd.
+* **Component & Bestanden**: [MetricsRegistry](file:///Users/jordy/Documents/Repositories/loudness-analysis/src/main/dependencies/MetricsRegistry.h) en alle interne meetfuncties.
+* **Testscenario's & Invoer**:
+  - Registreren van logfrequenties via `recordLog` voor de niveaus `DEBUG`, `WARN` en `ERROR`.
+  - Registreren van API-aanroepen via `recordHttpRequest` met HTTP-method (`POST`), API endpoint (`/v1/analysis/file/loudness`), HTTP status (`200`) en verwerkingstijd (`0.045` sec).
+  - Registreren van analyse-statistieken via `recordSongAnalysis` (success/failed) voor de typen `loudness` en `bpm`.
+  - Exporteren van alle interne metrics naar Prometheus-formaat via `toPrometheusFormat()`.
+* **Asserties & Verificatie**:
+  - `REQUIRE` dat de standaard processtatistieken (`handyjam_loudness_uptime_seconds`, `process_virtual_memory_bytes`, `process_resident_memory_bytes`, `process_cpu_seconds_total`) aanwezig zijn in de output.
+  - `REQUIRE` dat de log-level tellers exact overeenkomen met de geregistreerde aantallen.
+  - `REQUIRE` dat de HTTP-teller, status, endpoints en verwerkingstijd correct worden opgemaakt in de Prometheus histogram/teller formats.
+  - `REQUIRE` dat succesvolle en mislukte songanalyses correct per type worden gekoppeld en geteld.
+* **Dekkingsbijdrage**: Biedt een dekkingsgraad van **97.18%** op de observability-laag, cruciaal voor de uptime en dashboarding.
 
 ### E. FFmpegService null pointer handling (`[ffmpeg]`)
-* **Doel**: Verifiëren dat `FFmpegService::analyzeLoudness` veilig faalt en een foutboodschap teruggeeft als een ongeldige (null) bestandspointer wordt doorgegeven.
+* **Component & Bestanden**: `FFmpegService::analyzeLoudness` in [FFmpegService.h](file:///Users/jordy/Documents/Repositories/loudness-analysis/src/main/services/FFmpegService.h).
+* **Testscenario's & Invoer**:
+  - Het meegeven van een `nullptr` (ongeldige bestandspointer) aan de analyse-engine. Dit simuleert een bestand dat niet geopend kon worden of corrupt is.
+* **Asserties & Verificatie**:
+  - `REQUIRE` dat de methode niet crasht of een segfault veroorzaakt.
+  - `REQUIRE` dat de methode een JSON-structuur teruggeeft met een `"error"` veld met de waarde `"Invalid file pointer"`.
+* **Dekkingsbijdrage**: Garandeert robuuste foutafhandeling aan de start van de audioverwerkingstaken.
 
 ### F. AnalysisFacade handling of non-existent files (`[facade]`)
-* **Doel**: Verifiëren dat de loudness, BPM en mood analysefacades correct omgaan met niet-bestaande bestanden en fouten teruggeven in JSON-formaat.
+* **Component & Bestanden**: [AnalysisFacade](file:///Users/jordy/Documents/Repositories/loudness-analysis/src/main/facades/AnalysisFacade.h) methoden `loudnessAnalyzeFile`, `bpmAnalyzeFile` en `moodAnalyzeFile`.
+* **Testscenario's & Invoer**:
+  - Het meegeven van een niet-bestaand bestandspad (`"non_existent_file_xyz_987.mp3"`) aan de drie afzonderlijke analyse-facades (Loudness, BPM, Mood).
+* **Asserties & Verificatie**:
+  - `REQUIRE` dat elk van de drie facades faalt met een JSON-object dat een `"error"` veld bevat.
+  - `REQUIRE` dat de foutmelding expliciet de tekst `"Could not open file"` bevat om accurate debugging-informatie te leveren.
+* **Dekkingsbijdrage**: Dekt de integratielaag tussen de C++ API endpoints en de onderliggende verwerkingsservices voor foutafhandeling.
 
 ---
 
