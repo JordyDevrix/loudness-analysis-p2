@@ -15,6 +15,7 @@ target_link_libraries(loudness-analysis-tests PRIVATE
         nlohmann_json::nlohmann_json
         tomlplusplus::tomlplusplus
         CURL::libcurl
+        SoundTouch::SoundTouch
 )
 
 add_test(NAME loudness-analysis-tests COMMAND loudness-analysis-tests)

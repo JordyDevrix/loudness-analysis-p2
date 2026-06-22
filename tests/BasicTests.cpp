@@ -4,6 +4,7 @@
 #include "clients/FileClient.h"
 #include "services/moodAnalysisService.h"
 #include "services/FFmpegService.h"
+#include "services/BPMService.h"
 #include "facades/AnalysisFacade.h"
 #include <vector>
 #include <string>
@@ -115,6 +116,13 @@ TEST_CASE("MetricsRegistry recording and output", "[metrics]")
 TEST_CASE("FFmpegService null pointer handling", "[ffmpeg]")
 {
     nlohmann::json result = FFmpegService::analyzeLoudness(nullptr);
+    REQUIRE(result.contains("error"));
+    REQUIRE(result["error"] == "Invalid file pointer");
+}
+
+TEST_CASE("BPMService null pointer handling", "[bpm]")
+{
+    nlohmann::json result = BPMService::analyzeBpm(nullptr);
     REQUIRE(result.contains("error"));
     REQUIRE(result["error"] == "Invalid file pointer");
 }
