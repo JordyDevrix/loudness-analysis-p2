@@ -11,13 +11,13 @@ De interactie tussen de componenten verloopt als volgt:
 ```mermaid
 graph TD
     QueueTasks["RabbitMQ Queue (handyjam.loudness.tasks)"] -->|Consumeer taak| Sidecar["Python Sidecar (sidecar.py)"]
-    Sidecar -->|HTTP POST /loudness & /bpm| CPP["C++ API Server (loudness-analysis)"]
+    Sidecar -->|"HTTP POST /loudness & /bpm"| CPP["C++ API Server (loudness-analysis)"]
     CPP -->|1. Bestandsdescriptor doorgeven| FFmpeg["FFmpeg Process (ebur128)"]
     FFmpeg -->|Loudness output| CPP
     CPP -->|2. PCM float stream via FFmpeg| SoundTouch["SoundTouch (BPMDetect)"]
     SoundTouch -->|BPM resultaat| CPP
     CPP -->|JSON antwoorden| Sidecar
-    Sidecar -->|Publiceer resultaat (lufs & bpm)| QueueResults["RabbitMQ Queue (handyjam.loudness.results)"]
+    Sidecar -->|"Publiceer resultaat (lufs & bpm)"| QueueResults["RabbitMQ Queue (handyjam.loudness.results)"]
     Prometheus["Prometheus Server"] -->|Scrape /api/metrics| CPP
 ```
 
