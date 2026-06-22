@@ -11,11 +11,13 @@ De interactie tussen de componenten verloopt als volgt:
 ```mermaid
 graph TD
     QueueTasks["RabbitMQ Queue (handyjam.loudness.tasks)"] -->|Consumeer taak| Sidecar["Python Sidecar (sidecar.py)"]
-    Sidecar -->|HTTP POST /api/v1/analysis/file/loudness| CPP["C++ API Server (loudness-analysis)"]
-    CPP -->|Bestandsdescriptor doorgeven| FFmpeg["FFmpeg Process (ebur128)"]
-    FFmpeg -->|Analyse log output| CPP
-    CPP -->|JSON antwoord| Sidecar
-    Sidecar -->|Publiceer resultaat| QueueResults["RabbitMQ Queue (handyjam.loudness.results)"]
+    Sidecar -->|HTTP POST /loudness & /bpm| CPP["C++ API Server (loudness-analysis)"]
+    CPP -->|1. Bestandsdescriptor doorgeven| FFmpeg["FFmpeg Process (ebur128)"]
+    FFmpeg -->|Loudness output| CPP
+    CPP -->|2. PCM float stream via FFmpeg| SoundTouch["SoundTouch (BPMDetect)"]
+    SoundTouch -->|BPM resultaat| CPP
+    CPP -->|JSON antwoorden| Sidecar
+    Sidecar -->|Publiceer resultaat (lufs & bpm)| QueueResults["RabbitMQ Queue (handyjam.loudness.results)"]
     Prometheus["Prometheus Server"] -->|Scrape /api/metrics| CPP
 ```
 
@@ -28,8 +30,8 @@ De C++ applicatie is het rekenkundige hart van de service. Het is gebouwd met he
 - **Controllers**:
   - [AnalysisController](../src/main/controllers/AnalysisController.cpp): Exporteert de volgende POST-endpoints:
     - `/api/v1/analysis/file/loudness`: Start loudness-analyse voor een opgegeven bestandspad (parameter `filepath`).
-    - `/api/v1/analysis/file/bpm`: Start BPM-analyse (momenteel een stub).
-    - `/api/v1/analysis/file/mood`: Start mood-analyse (momenteel een stub).
+    - `/api/v1/analysis/file/bpm`: Start BPM-analyse (geïmplementeerd via `BPMService`).
+    - `/api/v1/analysis/file/mood`: Start mood-analyse (geïmplementeerd via `MoodAnalysisService` met OpenRouter).
   - [MetricsController](../src/main/controllers/MetricsController.cpp): Exporteert de Prometheus metrics endpoints op:
     - `/api/metrics`
     - `/api/actuator/prometheus`
@@ -52,20 +54,23 @@ Omdat C++ geen directe, native client-ondersteuning heeft voor RabbitMQ zonder z
     "filePath": "/music/artist/album/track.mp3"
   }
   ```
-- **Aanroep**: Zodra een taak binnenkomt, stuurt de sidecar een HTTP POST-verzoek naar de C++ REST API:
-  `POST http://localhost:8080/api/v1/analysis/file/loudness?filepath=/music/artist/album/track.mp3`
-- **Resultatenpublicatie**: Het antwoord van de C++ API wordt verwerkt en gepubliceerd op de queue `handyjam.loudness.results`. Het formaat is:
+- **Aanroep**: Zodra een taak binnenkomt, stuurt de sidecar achtereenvolgens HTTP POST-verzoeken naar de C++ REST API:
+  1. `POST http://localhost:8080/api/v1/analysis/file/loudness?filepath=/music/artist/album/track.mp3`
+  2. `POST http://localhost:8080/api/v1/analysis/file/bpm?filepath=/music/artist/album/track.mp3` (alleen als de loudness-analyse is geslaagd)
+- **Resultatenpublicatie**: De resultaten worden verwerkt en gepubliceerd op de queue `handyjam.loudness.results`. Het formaat is:
   ```json
   {
     "songId": 42,
-    "lufs": -14.2
+    "lufs": -14.2,
+    "bpm": 120
   }
   ```
-  Als er een fout optreedt tijdens de analyse, bevat de payload een `error` veld en is `lufs` eventueel leeg:
+  Als er een fout optreedt tijdens de analyses, bevat de payload een `error` veld en kunnen `lufs` of `bpm` leeg (`null`) zijn:
   ```json
   {
     "songId": 42,
     "lufs": null,
+    "bpm": null,
     "error": "Could not open file: /music/invalid.mp3"
   }
   ```
@@ -87,7 +92,21 @@ De daadwerkelijke loudness-analyse gebeurt door de commandline tool `ffmpeg` aan
 #### Belangrijke Beheersopmerking (Linux-afhankelijkheid)
 Het doorgeven van het bestand via `/proc/self/fd/<fd>` is een specifieke Linux kernel-functionaliteit. Op macOS is dit pad `/dev/fd/<fd>` en op Windows bestaat dit concept niet in deze vorm. Hoewel de code lokaal op macOS kan compileren, zal de loudness-analyse via FFmpeg daar falen. Om deze reden **moet** de applicatie voor productie en functionele tests gedraaid worden in een Linux-omgeving (bijvoorbeeld de meegeleverde Ubuntu-gebaseerde Docker container).
 
-### 4. Observability en Metrics
+### 4. BPM-detectie (SoundTouch)
+De BPM-analyse wordt afgehandeld in [BPMService](../src/main/services/BPMService.h).
+1. Net als bij de loudness-analyse verkrijgt de server een bestandsdescriptor van het audiobestand.
+2. De server start een FFmpeg-proces via `popen` om het audiobestand te decoderen naar een raw 32-bit floating point PCM stream op een sample rate van 44.1 kHz en 2 audiokanalen (stereo).
+3. De raw PCM-data wordt in buffers (blokken) ingelezen en doorgegeven aan de `soundtouch::BPMDetect` detector (`bpmDetector.inputSamples`).
+4. Na het verwerken van het gehele bestand wordt de gedetecteerde BPM opgevraagd via `bpmDetector.getBpm()` en afgerond naar een geheel getal.
+
+### 5. Mood-analyse (OpenRouter API)
+De mood-analyse wordt afgehandeld in [MoodAnalysisService](../src/main/services/moodAnalysisService.h).
+1. De server leest het audiobestand in het geheugen in en codeert dit naar Base64.
+2. De API-sleutel wordt opgehaald uit de omgevingsvariabele `OPENROUTER_API_KEY`. Er wordt gecontroleerd of deze variabele correct is ingesteld alvorens het verzoek te doen.
+3. De server verstuurt een cURL POST-verzoek naar de OpenRouter API (`https://openrouter.ai/api/v1/chat/completions`) met het model `google/gemini-2.5-flash-lite`. Het audiobestand en de prompt worden in JSON-formaat meegegeven.
+4. De AI analyseert het fragment en retourneert een JSON met daarin de gemoedstoestand (`mood`), de primaire instrumenten (`primary_instruments`) en het energieniveau (`energy_level`).
+
+### 6. Observability en Metrics
 
 De applicatie verzamelt en publiceert Prometheus-metrics via een in-memory `MetricsRegistry`.
 

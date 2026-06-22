@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <curl/curl.h>
 #include <nlohmann/json.hpp>
+#include "../config/Config.h"
 
 // Assuming these are defined elsewhere in your architecture
 // #include "FileClient.h"
@@ -118,7 +119,19 @@ namespace MoodAnalysisService {
             struct curl_slist* headers = NULL;
             
             // IMPORTANT: Inject your API key securely here (e.g., via env var)
-            std::string apiKey = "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";
+            std::string apiKey;
+            try {
+                apiKey = getRequiredEnvVar("OPENROUTER_API_KEY");
+            } catch (const std::exception& e) {
+                SproutBoot::Logger::warn(e.what());
+                apiKey = "";
+            }
+            if (apiKey.empty()) {
+                nlohmann::json err;
+                err["error"] = "OPENROUTER_API_KEY environment variable is not set";
+                SproutBoot::Logger::error(err.dump());
+                return err.dump();
+            }
             std::string authHeader = "Authorization: Bearer " + apiKey;
             
             headers = curl_slist_append(headers, authHeader.c_str());

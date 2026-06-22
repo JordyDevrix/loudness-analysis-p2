@@ -37,10 +37,11 @@ binnen het project.
 |                        | GitLab API Fuzzer   | `latest`                                  | API fuzzing scanner die openapi.yaml test tegen de draaiende container.                           |
 |                        | kubectl / kustomize | `alpine/k8s:1.30.12`                      | Kubernetes deployment- en configuratietool voor K3s.                                              |
 | **Audio Processing**   | FFmpeg (ebur128)    | Runtime dependency (`apt-get`)            | Externe commandline tool aangeroepen via pipe (`/proc/self/fd/`) voor EBU R128 loudness metingen. |
+|                        | SoundTouch          | vcpkg baseline                            | C++ audio processing bibliotheek gebruikt voor tempo en BPM-detectie op PCM float streams.        |
 
 ## Toelichting op de dynamic en rolling versies
 
-1. **vcpkg baseline**: De C++ bibliotheken (`cpp-httplib`, `nlohmann-json`, `tomlplusplus`, `fmt`, `curl` en `Catch2`)
+1. **vcpkg baseline**: De C++ bibliotheken (`cpp-httplib`, `nlohmann-json`, `soundtouch`, `tomlplusplus`, `fmt`, `curl` en `Catch2`)
    hebben geen expliciet gedefinieerde versienummers in `vcpkg.json`. Dit komt omdat vcpkg gebruikmaakt van een centraal
    geregistreerde registry-baseline (vastgelegd tijdens de installatie/bootstrap van vcpkg in de Docker-build of op de
    hostmachine). Dit garandeert compatibiliteit en eenvoudige updates van afhankelijkheden.
