@@ -90,7 +90,7 @@ De ConfigMap definieert configuratie-omgevingsvariabelen voor de container:
 
 ### Secrets Beheer
 
-De omgevingsvariabele `RABBITMQ_URL` wordt ingeladen vanuit een Kubernetes Secret:
+De omgevingsvariabelen `RABBITMQ_URL` en `OPENROUTER_API_KEY` worden ingeladen vanuit Kubernetes Secrets:
 
 ```yaml
 - name: RABBITMQ_URL
@@ -98,13 +98,22 @@ De omgevingsvariabele `RABBITMQ_URL` wordt ingeladen vanuit een Kubernetes Secre
     secretKeyRef:
       key: RABBITMQ_URL
       name: rabbitmq
+- name: OPENROUTER_API_KEY
+  valueFrom:
+    secretKeyRef:
+      key: OPENROUTER_API_KEY
+      name: openrouter-secrets
 ```
 
-Dit betekent dat er vóór de deployment een secret genaamd `rabbitmq` aanwezig moet zijn in de doelnamespace (`handyjam` of `handyjam-dev`), met daarin de sleutel `RABBITMQ_URL`. Dit geheim kan handmatig worden aangemaakt met:
+Dit betekent dat er vóór de deployment secrets aanwezig moeten zijn in de doelnamespace (`handyjam` of `handyjam-dev`), met daarin de bijbehorende sleutels. Deze geheimen kunnen handmatig worden aangemaakt met:
 
 ```bash
 kubectl create secret generic rabbitmq \
   --from-literal=RABBITMQ_URL="amqp://gebruiker:wachtwoord@rabbitmq-service:5672/" \
+  -n <namespace>
+
+kubectl create secret generic openrouter-secrets \
+  --from-literal=OPENROUTER_API_KEY="sk-or-v1-..." \
   -n <namespace>
 ```
 
