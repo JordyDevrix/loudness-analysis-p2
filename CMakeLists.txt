@@ -18,6 +18,7 @@ find_package(httplib CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
 find_package(tomlplusplus CONFIG REQUIRED)
 find_package(CURL CONFIG REQUIRED)
+find_package(SoundTouch CONFIG REQUIRED)
 
 add_executable(
         loudness-analysis src/main/main.cpp
@@ -26,6 +27,8 @@ add_executable(
         src/main/dependencies/spring.h
         src/main/controllers/DevelopmentController.cpp
         src/main/services/moodAnalysisService.h
+        src/main/services/FFmpegService.h
+        src/main/services/BPMService.h
         src/main/controllers/MetricsController.cpp
 )
 set(RESOURCE_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/resources")
@@ -37,6 +40,7 @@ target_link_libraries(loudness-analysis PRIVATE
         nlohmann_json::nlohmann_json
         tomlplusplus::tomlplusplus
         CURL::libcurl
+        SoundTouch::SoundTouch
 )
 
 target_compile_definitions(loudness-analysis PRIVATE
