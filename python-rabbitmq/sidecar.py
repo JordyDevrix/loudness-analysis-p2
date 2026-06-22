@@ -57,12 +57,29 @@ def callback(ch, method, properties, body):
         loudness = result_data.get("input_integrated")
         error_msg = result_data.get("error")
 
-        print(f"[✓] C++ finished task {song_id} successfully. Loudness: {loudness}")
+        bpm = None
+        if not error_msg:
+            try:
+                bpm_response = requests.post(
+                    CPP_ENDPOINT+"/bpm",
+                    params={"filepath": filepath},
+                    timeout=3600
+                )
+                bpm_response.raise_for_status()
+                bpm_data = bpm_response.json()
+                bpm = bpm_data.get("bpm")
+                if "error" in bpm_data:
+                    error_msg = bpm_data.get("error")
+            except Exception as e:
+                error_msg = f"BPM analysis failed: {e}"
+
+        print(f"[✓] C++ finished task {song_id} successfully. Loudness: {loudness} | BPM: {bpm}")
 
         # Prepare the response payload
         response_payload = {
             "songId": song_id,
-            "lufs": loudness
+            "lufs": loudness,
+            "bpm": bpm
         }
         if error_msg:
             response_payload["error"] = error_msg
