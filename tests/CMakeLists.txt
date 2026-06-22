@@ -2,6 +2,7 @@ find_package(Catch2 CONFIG REQUIRED)
 
 add_executable(loudness-analysis-tests
         BasicTests.cpp
+        ${CMAKE_SOURCE_DIR}/src/main/config/Config.cpp
 )
 
 target_include_directories(loudness-analysis-tests PRIVATE
