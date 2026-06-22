@@ -5,6 +5,7 @@
     "curl",
     "fmt",
     "nlohmann-json",
+    "soundtouch",
     "tomlplusplus"
   ]
 }
