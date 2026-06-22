@@ -9,7 +9,7 @@ Om de applicatie lokaal te kunnen compileren en draaien heeft u de volgende tool
 - **CMake**: Versie 3.20 of hoger.
 - **Git**: Voor versiebeheer en het ophalen van afhankelijkheden.
 - **C++23 compatibele compiler**: Bijvoorbeeld GCC 13+, Clang 16+ of Apple Clang (Xcode 15+).
-- **vcpkg**: Microsoft's package manager voor C++. Dit wordt gebruikt om bibliotheken zoals `cpp-httplib`, `nlohmann-json` en `tomlplusplus` te beheren.
+- **vcpkg**: Microsoft's package manager voor C++. Dit wordt gebruikt om bibliotheken zoals `cpp-httplib`, `nlohmann-json`, `soundtouch` (voor BPM-detectie) en `tomlplusplus` te beheren.
 - **pkg-config**: Vereist door CMake om bibliotheken te lokaliseren (vaak meegeleverd met vcpkg of OS package managers).
 - **uv**: Een snelle Python package manager, gebruikt voor het draaien van het Python sidecar-script.
 - **FFmpeg**: De runtime-omgeving vereist een installatie van `ffmpeg` (en `ffprobe`) in het systeempad (`PATH`), aangezien de C++ applicatie deze commandline tool aanroept voor de audioanalyse.
@@ -115,6 +115,7 @@ De Docker Compose configuratie definieert twee services:
      - `LOG_LEVEL=DEBUG`
      - `RABBITMQ_URL=amqp://guest:guest@rabbitmq:5672/`
      - `CPP_ENDPOINT=http://localhost:8080/api/v1/analysis/file`
+     - `OPENROUTER_API_KEY`: API-sleutel voor de mood-analyse via OpenRouter (vereist voor de mood endpoint).
 
 ### Volume Mounts en Directory-indelingen
 
