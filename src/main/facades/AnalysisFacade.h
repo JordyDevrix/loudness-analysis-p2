@@ -3,6 +3,7 @@
 #include "../clients/FileClient.h"
 #include "../services/FFmpegService.h"
 #include "../services/moodAnalysisService.h"
+#include "../services/BPMService.h"
 #include "../dependencies/MetricsRegistry.h"
 
 class AnalysisFacade {
@@ -56,9 +57,18 @@ public:
             SproutBoot::MetricsRegistry::getInstance().recordSongAnalysis("bpm", "failed");
             return err.dump();
         }
+
+        nlohmann::json result = BPMService::analyzeBpm(fp);
         fclose(fp);
-        SproutBoot::MetricsRegistry::getInstance().recordSongAnalysis("bpm", "success");
-        return "{}";
+
+        std::string out = result.dump();
+        if (result.contains("error")) {
+            SproutBoot::MetricsRegistry::getInstance().recordSongAnalysis("bpm", "failed");
+        } else {
+            SproutBoot::MetricsRegistry::getInstance().recordSongAnalysis("bpm", "success");
+        }
+
+        return out;
     }
 
     static std::string moodAnalyzeFile(const std::string& filepath) {
